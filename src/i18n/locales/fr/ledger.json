@@ -144,6 +144,9 @@
     "allRows": "Toutes les lignes de {{name}}",
     "onlyThisTransactionAs": "Cette opération seulement — sous « {{sub}} »",
     "productTitle": "Le produit visé par cette ligne",
+    "descriptionTitle": "Cliquez pour écrire votre propre description — QuickBooks l’affiche aussi",
+    "bankText": "Texte de la banque : {{text}}",
+    "resetDescription": "Revenir au texte de la banque",
     "removeSplitTitle": "Supprimer cette ventilation — son montant retourne à l’opération",
     "clickToFix": "{{problem}} — cliquez pour corriger",
     "clickToEdit": "{{rules}} — cliquez pour modifier"

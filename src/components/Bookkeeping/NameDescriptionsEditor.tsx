@@ -128,11 +128,13 @@ export function NameDescriptionsEditor({ name, withTax = false }: { name: string
           <GroupPicker
             groups={groups}
             value={live.group ?? live.type}
-            disabled={setGroup.isPending}
+            disabled={setGroup.isPending || !!live.groupLocked}
             onChange={(v) => v !== (live.group ?? live.type) && setGroup.mutate({ name: live.name, group: v })}
           />
           <p className="text-xs text-muted-foreground">
-            {t('editor.groupHelp')}
+            {live.groupLocked
+              ? t('groupChip.fromQuickBooks', { type: live.qboType ?? '' })
+              : t('editor.groupHelp')}
           </p>
         </div>
       )}

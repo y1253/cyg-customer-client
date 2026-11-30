@@ -145,11 +145,17 @@ export function SubNameSettings({
         <GroupPicker
           groups={groups}
           value={group ?? parentGroup}
+          disabled={!!sub.groupLocked}
           onChange={(g) => {
             setGroup(g)
             changed()
           }}
         />
+        {sub.groupLocked && (
+          <p className="text-xs text-muted-foreground">
+            {t('groupChip.fromQuickBooks', { type: sub.qboType ?? '' })}
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           {group === null ? t('subDialog.sameAs', { parent: sub.parent, group: labelOf(parentGroup) }) : (
             <button

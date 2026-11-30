@@ -154,6 +154,11 @@ export type LedgerTransaction = {
   pendingDate: string | null
   postingDate: string | null
   description: string
+  /**
+   * step11 part 6 (2026-11-29): the customer's / staff's own description of a transaction (what
+   * QuickBooks shows as its memo); absent = the bank's `description`, which never changes.
+   */
+  memo?: string
   /** The payee / payer the AI read out of the description ("Walmart"); null when none. */
   name: string | null
   /** The receipt line the row is for ("Pampers") — the Product column. */
@@ -660,6 +665,12 @@ export type LedgerName = {
   exceptionOf?: NameExceptionOf[]
   /** step9: its Names-tab group key (CUSTOMER | SUPPLIER | OTHER | g<id>). */
   group?: string
+  /**
+   * step11 part 6 (2026-11-29): the QuickBooks payee type it is linked to, and whether that
+   * fixes its group (QuickBooks is on for the company — a Vendor stays a Supplier).
+   */
+  qboType?: string | null
+  groupLocked?: boolean
   /** step2 (2026-11-09): the customer's own profile fields (phone, email, address, …). */
   fields?: NameField[]
   /** What an edit of this name saves under (a NAME rule with this key). */
@@ -1174,6 +1185,13 @@ export async function setProduct(auth: BookAuth, id: number, itemName: string): 
   if (!res.ok) throw await errorFrom(res)
 }
 
+/** step11 part 6: a transaction's own description ('' = back to the bank's). */
+export async function setMemo(auth: BookAuth, id: number, memo: string): Promise<{ memo: string | null }> {
+  const res = await bookFetch(auth, `/api/bookkeeping/transactions/${id}/memo`, json('PATCH', { memo }))
+  if (!res.ok) throw await errorFrom(res)
+  return (await res.json()) as { memo: string | null }
+}
+
 /** step2 (2026-11-15): a sub-name of a name ("Walmart - Maintenance") with its own category. */
 export interface SubName {
   id: number
@@ -1196,6 +1214,9 @@ export interface SubName {
   agencyAlone: boolean
   /** step9 (2026-11-17): it holds a split rule's splits ("Walmart - GST") — it can't be merged or dragged. */
   fromRule: boolean
+  /** step11 part 6: its QuickBooks type (its own link, else its name's) and the group lock. */
+  qboType?: string | null
+  groupLocked?: boolean
 }
 
 /** step9 part 3: what a sub-name's settings save changes (absent = unchanged). */

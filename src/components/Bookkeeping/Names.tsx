@@ -533,6 +533,7 @@ export function Names({
             pending={pending}
             onGroup={onGroup}
             onNewGroup={() => setGroupEdit({ name: '', assignSub: { id: sub.id, name: sub.name } })}
+            locked={sub.groupLocked ? sub.qboType : null}
           />
         ),
         files: (name) => fileCounts.get(nameKey(name)) ?? EMPTY_COUNTS,
@@ -1166,6 +1167,7 @@ function GroupChip({
   pending,
   onGroup,
   onNewGroup,
+  locked,
 }: {
   name: string
   group: string
@@ -1174,8 +1176,23 @@ function GroupChip({
   pending: boolean
   onGroup: (key: string) => void
   onNewGroup: () => void
+  /** step11 part 6: the QuickBooks type that fixes its group (no menu then). */
+  locked?: string | null
 }) {
   const { t } = useTranslation(['names', 'common'])
+  if (locked)
+    return (
+      <span
+        title={t('groupChip.fromQuickBooks', { type: locked })}
+        className={cn(
+          'inline-flex h-5 shrink-0 items-center gap-1 rounded-4xl px-2 text-xs font-medium',
+          isBuiltin(group) ? TYPE_BADGE[group] : OWN_GROUP_BADGE,
+        )}
+      >
+        {label}
+        <span className="rounded bg-[#2CA01C]/15 px-1 text-[10px] text-[#2CA01C]">QB</span>
+      </span>
+    )
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -1423,6 +1440,7 @@ function NameRow({
               pending={groupPending}
               onGroup={onGroup}
               onNewGroup={onNewGroup}
+              locked={n.groupLocked ? n.qboType : null}
             />
           )}
           {!wrapper && n.rule && <Badge className="bg-brand/10 text-brand">{t('edited')}</Badge>}

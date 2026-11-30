@@ -136,6 +136,9 @@
     "allRows": "All {{name}} rows",
     "onlyThisTransactionAs": "Only this transaction — as “{{sub}}”",
     "productTitle": "The product this line is for",
+    "descriptionTitle": "Click to write your own description — QuickBooks shows it too",
+    "bankText": "The bank wrote: {{text}}",
+    "resetDescription": "Back to the bank's text",
     "removeSplitTitle": "Remove this split — its amount goes back to the transaction",
     "clickToFix": "{{problem}} — click to fix",
     "clickToEdit": "{{rules}} — click to edit"

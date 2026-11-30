@@ -9,6 +9,7 @@ import {
   fetchSubNames,
   NAMES_KEY,
   saveSplits,
+  setMemo,
   setProduct,
   setSubNameCategory,
   setSubNameParent,
@@ -80,6 +81,16 @@ export function useSetProduct() {
   const invalidate = useInvalidateBookkeeping()
   return useMutation({
     mutationFn: ({ id, itemName }: { id: number; itemName: string }) => setProduct(book.auth, id, itemName),
+    onSettled: invalidate,
+  })
+}
+
+/** step11 part 6: a transaction's own description (QuickBooks' memo); '' = the bank's again. */
+export function useSetMemo() {
+  const book = useBook()
+  const invalidate = useInvalidateBookkeeping()
+  return useMutation({
+    mutationFn: ({ id, memo }: { id: number; memo: string }) => setMemo(book.auth, id, memo),
     onSettled: invalidate,
   })
 }

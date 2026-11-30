@@ -139,6 +139,7 @@
     "submit": "Delete split rule"
   },
   "groupChip": {
+    "fromQuickBooks": "Its group comes from QuickBooks ({{type}}) and can't be changed here",
     "title": "{{name}} is in {{label}} — click to move it",
     "moving": "Moving…",
     "moveTo": "Move {{name}} to",

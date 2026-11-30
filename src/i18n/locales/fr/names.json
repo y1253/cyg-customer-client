@@ -143,6 +143,7 @@
     "submit": "Supprimer la règle"
   },
   "groupChip": {
+    "fromQuickBooks": "Son groupe vient de QuickBooks ({{type}}) et ne peut pas être changé ici",
     "title": "{{name}} est dans {{label}} — cliquez pour le déplacer",
     "moving": "Déplacement…",
     "moveTo": "Déplacer {{name}} vers",

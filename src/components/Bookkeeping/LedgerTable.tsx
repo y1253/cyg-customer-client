@@ -50,7 +50,14 @@ import { ColumnHeader } from './ColumnHeader'
 import { CustomCell } from './CustomCell'
 import { CustomColumnsDialog, type ColumnsDialogStart } from './CustomColumnsDialog'
 import { NameRuleDialog } from './NameRuleDialog'
-import { DeleteSplitButton, ProductCell, SplitAmountCell, SplitCategoryCell, TransactionCategoryCell } from './SplitCells'
+import {
+  DeleteSplitButton,
+  DescriptionCell,
+  ProductCell,
+  SplitAmountCell,
+  SplitCategoryCell,
+  TransactionCategoryCell,
+} from './SplitCells'
 import { SplitRuleButton } from './SplitRuleButton'
 import { StickyScrollbar } from './StickyScrollbar'
 import { TransactionAttachmentsDialog } from './TransactionAttachmentsDialog'
@@ -595,6 +602,8 @@ export function LedgerTable({
                       <Badge variant="secondary">{tr('table.fxBadge')}</Badge>
                       <span className="text-muted-foreground">{t.description}</span>
                     </span>
+                  ) : !t.kind ? (
+                    <DescriptionCell t={t} />
                   ) : (
                     t.description
                   )}
