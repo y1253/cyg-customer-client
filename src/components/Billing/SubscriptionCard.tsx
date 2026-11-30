@@ -1,4 +1,4 @@
-import { CreditCard, ExternalLink, Loader2 } from 'lucide-react'
+import { CreditCard, ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { billingDate, money, type BillingTransaction, type BillingTransactionStatus } from '@/api/billing'
@@ -6,9 +6,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useOpenPortal, useSubscription } from '@/hooks/useSubscription'
+import { useSubscription } from '@/hooks/useSubscription'
 import { planPrice, planStatus } from '@/lib/billing'
 import { cn } from '@/lib/utils'
+import { ManagePlan } from './ManagePlan'
 import { MonthlyMeter, TrialMeters } from './UsageMeter'
 
 const BADGE_TONE = {
@@ -32,13 +33,13 @@ const cardName = (brand: string, last4: string) => `${brand.charAt(0).toUpperCas
 
 /**
  * Account page (2026-11-25, replaced the saved cards): the plan's status, the next billing
- * date, the card, the trial's allowances or this month's transactions, "Manage billing"
- * (the Stripe Billing Portal) and every payment — failed ones with Stripe's reason.
+ * date, the card, the trial's allowances or this month's transactions, Change card /
+ * Cancel / Keep my plan (`ManagePlan`, 2026-11-30 — all on this page) and every payment —
+ * failed ones with Stripe's reason.
  */
 export function SubscriptionCard() {
   const { t } = useTranslation(['dashboard', 'common'])
   const sub = useSubscription()
-  const portal = useOpenPortal()
   const data = sub.data
 
   return (
@@ -59,12 +60,7 @@ export function SubscriptionCard() {
             <PlanSummary data={data} />
 
             <div className="flex flex-wrap gap-2">
-              {data.hasStripeCustomer && (
-                <Button variant="outline" disabled={portal.isPending} onClick={() => portal.mutate()}>
-                  {portal.isPending ? <Loader2 className="animate-spin" /> : <CreditCard />}
-                  {portal.isPending ? t('billing.opening') : t('billing.manage')}
-                </Button>
-              )}
+              <ManagePlan sub={data} />
               {data.access.reason !== 'PAID' && data.access.reason !== 'PAST_DUE' && data.access.reason !== 'FREE' && (
                 <Button
                   className="bg-brand text-white hover:bg-brand/85"
@@ -75,11 +71,6 @@ export function SubscriptionCard() {
                 </Button>
               )}
             </div>
-            {portal.error && (
-              <p role="alert" className="text-sm text-destructive">
-                {portal.error.message}
-              </p>
-            )}
 
             {data.access.trial && (
               <div className="grid gap-2">
@@ -102,6 +93,8 @@ function PlanSummary({ data }: { data: NonNullable<ReturnType<typeof useSubscrip
   const status = planStatus(data)
   const price = planPrice(data.price)
   const paid = data.access.reason === 'PAID' || data.access.reason === 'PAST_DUE'
+  // Cancelled: open until the end of the cycle already paid for, then it locks.
+  const ending = data.cancelAtPeriodEnd || data.status === 'CANCELED'
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-muted/50 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -110,7 +103,7 @@ function PlanSummary({ data }: { data: NonNullable<ReturnType<typeof useSubscrip
       </div>
       {paid && data.currentPeriodEnd && (
         <p className="text-sm text-muted-foreground">
-          {data.cancelAtPeriodEnd
+          {ending
             ? t('billing.card.cancels', { date: billingDate(data.currentPeriodEnd) })
             : t('billing.card.renews', { date: billingDate(data.currentPeriodEnd) })}
         </p>

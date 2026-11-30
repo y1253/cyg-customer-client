@@ -76,9 +76,29 @@
     "perInterval": "{{price}} / {{interval}}",
     "subscribe": "Subscribe",
     "opening": "Opening…",
-    "manage": "Manage billing",
+    "manage": {
+      "changeCard": "Change card",
+      "changeCardTitle": "Change your card",
+      "changeCardText": "Your next renewals are charged to this card. If a payment failed, we charge it again right away.",
+      "saveCard": "Save card",
+      "cancel": "Cancel subscription",
+      "cancelTitle": "Cancel your subscription?",
+      "cancelText": "Your plan stays active until {{date}}, the end of the period you already paid for. It will not renew, and the app locks after that date. You can keep your plan any time before then.",
+      "cancelTextNoDate": "Your plan stays active until the end of the period you already paid for. It will not renew, and the app locks after that.",
+      "keep": "Keep my plan",
+      "confirmCancel": "Cancel subscription",
+      "resume": "Keep my subscription"
+    },
+    "form": {
+      "payTitle": "Your card",
+      "pay": "Pay {{price}}",
+      "processing": "Processing…",
+      "back": "Back",
+      "failed": "The payment could not be completed. Please try again."
+    },
     "status": {
       "PAID": "Active",
+      "activeUntil": "Active until {{date}}",
       "PAST_DUE": "Past due",
       "TRIAL": "Free trial",
       "freeUntil": "Free until {{date}}",
@@ -98,7 +118,7 @@
         "cancel": "Cancel anytime"
       },
       "notSetUp": "Subscriptions are not set up yet — please contact us.",
-      "secured": "You pay on Stripe's secure page. We never see your card number.",
+      "secured": "Secured by Stripe. Your card number goes straight to Stripe — we never see it.",
       "activeTitle": "Your plan is active",
       "back": "Back to bookkeeping",
       "finishing": "Finishing your subscription…",
@@ -129,7 +149,7 @@
       "title": "Subscription",
       "description": "Your plan, this month’s transactions and every payment.",
       "renews": "Renews {{date}}",
-      "cancels": "Ends {{date}} — it will not renew.",
+      "cancels": "Cancelled — active until {{date}}, then it ends and will not renew.",
       "trialHint": "Your free trial ends when any of these runs out.",
       "history": "Payment history",
       "empty": "No payments yet.",

@@ -3,15 +3,20 @@ import { errorFrom, fetchWithAuth } from './client'
 
 /**
  * 2026-11-25: the $19.99/month subscription (it replaced pay-per-Generate). One plan per
- * customer account, covering every book. Stripe Checkout starts it, the Stripe Billing
- * Portal manages it (card, cancel, invoices) — this client only redirects to their URLs.
+ * customer account, covering every book. Since 2026-11-30 it is all on our own pages: the
+ * card is typed into Stripe's Payment Element (Stripe's frame — the number never reaches
+ * us), and the Account page cancels / resumes the plan and changes the card.
  * Every route here stays open while the account is locked: it is how a customer unlocks.
  */
 
 /** The plan's price, read from Stripe on the server — never hard-coded here. */
 export type PlanPrice = { priceCents: number; currency: string; interval: string }
 
-export type BillingConfig = { price: PlanPrice | null }
+export type BillingConfig = {
+  price: PlanPrice | null
+  /** For Stripe.js (null = payments not set up). */
+  publishableKey: string | null
+}
 
 export type AccessReason = 'PAID' | 'PAST_DUE' | 'FREE' | 'TRIAL' | 'TRIAL_USED' | 'UNPAID' | 'ENDED' | 'NONE'
 
@@ -97,7 +102,7 @@ export type Subscription = {
   freeForever: boolean
   failedSince: string | null
   lastFailureMessage: string | null
-  /** The card of the last payment (brand + last 4, never the number). */
+  /** The card renewals charge (brand + last 4, never the number). */
   card: { brand: string; last4: string } | null
   hasStripeCustomer: boolean
   /** The latest money events, newest first. */
@@ -123,14 +128,34 @@ export async function fetchSubscription(token: string): Promise<Subscription> {
   return ok(await fetchWithAuth(token, '/api/billing/subscription'))
 }
 
-/** A Stripe Checkout page for the plan (409 when the plan is already active). */
-export async function startSubscribe(token: string): Promise<{ url: string }> {
+/** The plan's first payment, to confirm in the Payment Element (409 when already active). */
+export async function startSubscription(token: string): Promise<{ clientSecret: string }> {
   return ok(await fetchWithAuth(token, '/api/billing/subscribe', { method: 'POST' }))
 }
 
-/** The Stripe Billing Portal (404 before the customer ever reached Stripe). */
-export async function openPortal(token: string): Promise<{ url: string }> {
-  return ok(await fetchWithAuth(token, '/api/billing/portal', { method: 'POST' }))
+/** Re-read from Stripe now (right after a payment or a card was confirmed). */
+export async function refreshSubscription(token: string): Promise<Subscription> {
+  return ok(await fetchWithAuth(token, '/api/billing/subscription/refresh', { method: 'POST' }))
+}
+
+/** Cancel at the end of the paid cycle (the plan stays open until then). */
+export async function cancelSubscription(token: string): Promise<Subscription> {
+  return ok(await fetchWithAuth(token, '/api/billing/cancel', { method: 'POST' }))
+}
+
+/** Keep the plan after a cancel, before the cycle ends. */
+export async function resumeSubscription(token: string): Promise<Subscription> {
+  return ok(await fetchWithAuth(token, '/api/billing/resume', { method: 'POST' }))
+}
+
+/** A SetupIntent for the Change card form. */
+export async function startCardUpdate(token: string): Promise<{ clientSecret: string }> {
+  return ok(await fetchWithAuth(token, '/api/billing/card', { method: 'POST' }))
+}
+
+/** The card just saved becomes the one renewals charge. */
+export async function setDefaultCard(token: string, paymentMethodId: string): Promise<Subscription> {
+  return ok(await fetchWithAuth(token, '/api/billing/card/default', json('POST', { paymentMethodId })))
 }
 
 /** A free-subscription promo code: N months free, or free forever. No card needed. */

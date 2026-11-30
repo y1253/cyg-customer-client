@@ -1,9 +1,9 @@
-import { AlertTriangle, CreditCard, Loader2, Sparkles } from 'lucide-react'
+import { AlertTriangle, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { billingDate, count, money, type Subscription } from '@/api/billing'
 import { Button } from '@/components/ui/button'
-import { useOpenPortal } from '@/hooks/useSubscription'
+import { ChangeCardButton } from './ManagePlan'
 
 /**
  * 2026-11-25: the notes above every dashboard page of an OPEN account — a failed renewal
@@ -12,7 +12,6 @@ import { useOpenPortal } from '@/hooks/useSubscription'
  */
 export function BillingBanners({ sub }: { sub: Subscription }) {
   const { t } = useTranslation(['dashboard', 'common'])
-  const portal = useOpenPortal()
   const { access } = sub
   if (!access.active) return null
 
@@ -39,20 +38,9 @@ export function BillingBanners({ sub }: { sub: Subscription }) {
               ? t('billing.banner.pastDue', { amount, date: billingDate(sub.failedSince) })
               : t('billing.banner.pastDueNoDate')}
           </p>
-          {sub.hasStripeCustomer && (
-            <Button
-              size="sm"
-              className="bg-red-600 text-white hover:bg-red-700"
-              disabled={portal.isPending}
-              onClick={() => portal.mutate()}
-            >
-              {portal.isPending ? <Loader2 className="animate-spin" /> : <CreditCard />}
-              {t('billing.manage')}
-            </Button>
-          )}
+          {sub.hasStripeCustomer && <ChangeCardButton size="sm" className="bg-white" />}
         </div>
       )}
-      {portal.error && <p className="text-sm text-destructive">{portal.error.message}</p>}
 
       {access.reason === 'TRIAL' && trial && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-white px-4 py-2 text-sm text-[#0B1C2C] ring-1 ring-black/5">

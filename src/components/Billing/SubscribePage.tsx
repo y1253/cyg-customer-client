@@ -3,16 +3,17 @@ import { Check, CheckCircle2, Loader2, Lock, RefreshCw, Sparkles } from 'lucide-
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { fetchSubscription, SUBSCRIPTION_KEY } from '@/api/billing'
+import { refreshSubscription, SUBSCRIPTION_KEY } from '@/api/billing'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import { useBillingConfig } from '@/hooks/useBillingConfig'
-import { useRedeemPromo, useSubscribe, useSubscription } from '@/hooks/useSubscription'
+import { useRedeemPromo, useStartSubscription, useSubscription } from '@/hooks/useSubscription'
 import { lockedReason, planPrice, planStatus } from '@/lib/billing'
 import type { AccessReason } from '@/api/billing'
+import { CardForm, SecureNote } from './CardForm'
 import { TrialMeters } from './UsageMeter'
 
 /** A plan that needs no Subscribe: paid (or Stripe retrying) or a free promo. The trial still gets the offer. */
@@ -20,16 +21,17 @@ const SETTLED: AccessReason[] = ['PAID', 'PAST_DUE', 'FREE']
 
 const FEATURES = ['books', 'ai', 'bank', 'receipts', 'reports', 'cancel'] as const
 
-/** Stripe's webhook usually lands within seconds of Checkout; wait this long before giving up. */
+/** Stripe usually confirms within seconds of the payment; wait this long before giving up. */
 const POLL_MS = 2_000
 const POLL_FOR_MS = 30_000
 
 /**
  * `/dashboard/subscribe` (2026-11-25): the one page a LOCKED account sees (with My account),
  * and where a customer on the free trial subscribes before it runs out.
- * The plan from Stripe's price, Subscribe → Stripe Checkout, a free-subscription promo
- * code, and why it is locked. Stripe sends the customer back with `?done=1`: the page then
- * waits for the webhook to open the plan and goes on to Bookkeeping.
+ * The plan from Stripe's price, Subscribe → the card form right here (Stripe's Payment
+ * Element, 2026-11-30 — no Stripe-hosted page), a free-subscription promo code, and why it
+ * is locked. A confirmed payment (or a bank's 3-D Secure redirect) lands on `?done=1`: the
+ * page then waits for Stripe to open the plan and goes on to Bookkeeping.
  */
 export function SubscribePage() {
   const { t } = useTranslation(['dashboard', 'common'])
@@ -58,7 +60,9 @@ function PlanOffer() {
   const sub = useSubscription()
   // The subscription carries the price; the config is its fallback when that read failed.
   const config = useBillingConfig(!sub.data)
-  const subscribe = useSubscribe()
+  const subscribe = useStartSubscription()
+  const navigate = useNavigate()
+  const clientSecret = subscribe.data?.clientSecret ?? null
   const price = planPrice(sub.data?.price ?? config.data?.price ?? null)
 
   return (
@@ -95,28 +99,38 @@ function PlanOffer() {
           ))}
         </ul>
 
-        <div className="flex flex-col gap-2">
-          <Button
-            disabled={!price || subscribe.isPending || subscribe.isSuccess}
-            onClick={() => subscribe.mutate()}
-            className="h-11 gap-2 rounded-lg bg-brand text-base text-white hover:bg-brand/85"
-          >
-            {subscribe.isPending || subscribe.isSuccess ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Sparkles className="size-4" />
+        {clientSecret && price ? (
+          <div className="flex flex-col gap-3 border-t pt-5">
+            <p className="text-sm font-semibold text-[#0B1C2C]">{t('billing.form.payTitle')}</p>
+            <CardForm
+              clientSecret={clientSecret}
+              mode="PAYMENT"
+              submitLabel={t('billing.form.pay', { price })}
+              returnPath="/dashboard/subscribe?done=1"
+              onDone={() => navigate('/dashboard/subscribe?done=1', { replace: true })}
+              onCancel={() => subscribe.reset()}
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <Button
+              disabled={!price || subscribe.isPending}
+              onClick={() => subscribe.mutate()}
+              className="h-11 gap-2 rounded-lg bg-brand text-base text-white hover:bg-brand/85"
+            >
+              {subscribe.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              {subscribe.isPending ? t('billing.opening') : t('billing.subscribe')}
+            </Button>
+            <SecureNote />
+            {subscribe.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {subscribe.error.message}
+              </p>
             )}
-            {subscribe.isPending || subscribe.isSuccess ? t('billing.opening') : t('billing.subscribe')}
-          </Button>
-          <p className="text-xs text-muted-foreground">{t('billing.page.secured')}</p>
-          {subscribe.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {subscribe.error.message}
-            </p>
-          )}
-        </div>
+          </div>
+        )}
 
-        <PromoField />
+        {!clientSecret && <PromoField />}
       </CardContent>
     </Card>
   )
@@ -200,8 +214,8 @@ function ActivePlan() {
 }
 
 /**
- * Back from Stripe Checkout (`?done=1`): asks every 2 s, for up to 30 s, until the
- * webhook has opened the plan, then goes to Bookkeeping. Slower than that = a note and a
+ * After the payment (`?done=1`): re-reads Stripe every 2 s, for up to 30 s, until the
+ * plan is open, then goes to Bookkeeping. Slower than that = a note and a
  * Refresh button (the hourly sync on the server catches a lost webhook).
  */
 function Finishing() {
@@ -219,7 +233,7 @@ function Finishing() {
     const started = Date.now()
     const check = async () => {
       try {
-        const sub = await fetchSubscription(token)
+        const sub = await refreshSubscription(token)
         if (stopped) return
         qc.setQueryData(SUBSCRIPTION_KEY, sub)
         // The trial is open too — wait until Stripe's payment has opened the plan.

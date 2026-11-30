@@ -76,9 +76,29 @@
     "perInterval": "{{price}} / {{interval}}",
     "subscribe": "S’abonner",
     "opening": "Ouverture…",
-    "manage": "Gérer la facturation",
+    "manage": {
+      "changeCard": "Changer de carte",
+      "changeCardTitle": "Changer votre carte",
+      "changeCardText": "Vos prochains renouvellements seront facturés sur cette carte. Si un paiement a échoué, nous le reprenons tout de suite.",
+      "saveCard": "Enregistrer la carte",
+      "cancel": "Annuler l’abonnement",
+      "cancelTitle": "Annuler votre abonnement ?",
+      "cancelText": "Votre forfait reste actif jusqu’au {{date}}, la fin de la période déjà payée. Il ne sera pas renouvelé et l’application sera verrouillée après cette date. Vous pouvez garder votre forfait à tout moment d’ici là.",
+      "cancelTextNoDate": "Votre forfait reste actif jusqu’à la fin de la période déjà payée. Il ne sera pas renouvelé et l’application sera verrouillée ensuite.",
+      "keep": "Garder mon forfait",
+      "confirmCancel": "Annuler l’abonnement",
+      "resume": "Garder mon abonnement"
+    },
+    "form": {
+      "payTitle": "Votre carte",
+      "pay": "Payer {{price}}",
+      "processing": "Traitement…",
+      "back": "Retour",
+      "failed": "Le paiement n’a pas pu être effectué. Veuillez réessayer."
+    },
     "status": {
       "PAID": "Actif",
+      "activeUntil": "Actif jusqu’au {{date}}",
       "PAST_DUE": "Paiement en retard",
       "TRIAL": "Essai gratuit",
       "freeUntil": "Gratuit jusqu’au {{date}}",
@@ -98,7 +118,7 @@
         "cancel": "Annulable en tout temps"
       },
       "notSetUp": "Les abonnements ne sont pas encore configurés. Veuillez nous joindre.",
-      "secured": "Vous payez sur la page sécurisée de Stripe. Nous ne voyons jamais le numéro de votre carte.",
+      "secured": "Sécurisé par Stripe. Le numéro de votre carte va directement à Stripe — nous ne le voyons jamais.",
       "activeTitle": "Votre forfait est actif",
       "back": "Retour à la tenue de livres",
       "finishing": "Finalisation de votre abonnement…",
@@ -129,7 +149,7 @@
       "title": "Abonnement",
       "description": "Votre forfait, les opérations du mois et chaque paiement.",
       "renews": "Renouvellement le {{date}}",
-      "cancels": "Prend fin le {{date}} ; il ne sera pas renouvelé.",
+      "cancels": "Annulé — actif jusqu’au {{date}}, puis il prend fin sans renouvellement.",
       "trialHint": "Votre essai gratuit prend fin dès que l’un de ces éléments est épuisé.",
       "history": "Historique des paiements",
       "empty": "Aucun paiement pour l’instant.",

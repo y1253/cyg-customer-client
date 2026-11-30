@@ -32,7 +32,10 @@ export function lockedReason(sub: Subscription): string {
 export function planStatus(sub: Subscription): { label: string; tone: 'ok' | 'warn' | 'bad' | 'muted' } {
   switch (sub.access.reason) {
     case 'PAID':
-      return { label: i18n.t('dashboard:billing.status.PAID'), tone: 'ok' }
+      // Cancelled: still open until the end of the cycle already paid for.
+      return (sub.cancelAtPeriodEnd || sub.status === 'CANCELED') && sub.currentPeriodEnd
+        ? { label: i18n.t('dashboard:billing.status.activeUntil', { date: billingDate(sub.currentPeriodEnd) }), tone: 'warn' }
+        : { label: i18n.t('dashboard:billing.status.PAID'), tone: 'ok' }
     case 'PAST_DUE':
       return { label: i18n.t('dashboard:billing.status.PAST_DUE'), tone: 'bad' }
     case 'TRIAL':
