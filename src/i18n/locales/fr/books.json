@@ -180,6 +180,7 @@
     "seeInLedger_other": "Voir ses {{count}} opérations dans le grand livre — {{file}}",
     "seeInLedger_many": "Voir ses {{count}} opérations dans le grand livre — {{file}}",
     "bankFeed": "Flux bancaire",
+    "fromQuickBooks": "De QuickBooks",
     "movedByYou": "déplacé par vous",
     "details": "Détails",
     "hideDetails": "Masquer les détails",

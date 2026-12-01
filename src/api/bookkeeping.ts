@@ -330,7 +330,8 @@ export const hasProblem = (s: Statement): boolean => unreadable(s) || !!s.proble
  * missing statement fixes that).
  */
 export function rereadable(s: Pick<Statement, 'status' | 'source' | 'problem'>): boolean {
-  if (s.source === 'PLAID') return false
+  // step11 part 8: a month brought in from QuickBooks has no file to read either.
+  if (s.source === 'PLAID' || s.source === 'QUICKBOOKS') return false
   if (s.status === 'FAILED' || s.status === 'NEEDS_REVIEW') return true
   return s.status === 'DONE' && !!s.problem && s.problem.kind !== 'MISSING'
 }

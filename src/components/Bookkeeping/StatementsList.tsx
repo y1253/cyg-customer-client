@@ -381,7 +381,7 @@ export function StatementsList({
                   )}
                 >
                   <div className="flex items-center gap-3">
-                  {s.source === 'PLAID' ? (
+                  {s.source === 'PLAID' || s.source === 'QUICKBOOKS' ? (
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
                       <Landmark className="size-5" />
                     </span>
@@ -410,6 +410,11 @@ export function StatementsList({
                       {s.source === 'PLAID' && (
                         <Badge variant="outline" className="shrink-0 text-brand">
                           {t('statements.bankFeed')}
+                        </Badge>
+                      )}
+                      {s.source === 'QUICKBOOKS' && (
+                        <Badge variant="outline" className="shrink-0 text-[#2CA01C]">
+                          {t('statements.fromQuickBooks')}
                         </Badge>
                       )}
                     </div>
@@ -493,7 +498,7 @@ export function StatementsList({
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
-                    {failed && s.source !== 'PLAID' && (
+                    {failed && s.source !== 'PLAID' && s.source !== 'QUICKBOOKS' && (
                       <Button
                         variant="ghost"
                         size="icon-sm"
@@ -507,7 +512,7 @@ export function StatementsList({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      title={s.source === 'PLAID' ? t('statements.viewPdf') : t('statements.viewOriginal')}
+                      title={s.source === 'PLAID' || s.source === 'QUICKBOOKS' ? t('statements.viewPdf') : t('statements.viewOriginal')}
                       onClick={() => {
                         setOpenError(null)
                         openOriginal(auth, s.id).catch((e: Error) => setOpenError(e.message))

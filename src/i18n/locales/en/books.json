@@ -177,6 +177,7 @@
     "seeInLedger_one": "See its {{count}} transaction in the ledger — {{file}}",
     "seeInLedger_other": "See its {{count}} transactions in the ledger — {{file}}",
     "bankFeed": "Bank feed",
+    "fromQuickBooks": "From QuickBooks",
     "movedByYou": "moved by you",
     "details": "Details",
     "hideDetails": "Hide details",
