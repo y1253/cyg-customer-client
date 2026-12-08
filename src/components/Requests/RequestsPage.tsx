@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useCreateFeatureRequest, useFeatureRequests } from '@/hooks/useFeatureRequests'
 import i18n, { currentLocale } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { LiveSessions } from './LiveSessions'
 
 const STATUS_CLASS: Record<FeatureStatus, string> = {
   OPEN: 'border-slate-200 bg-slate-50 text-slate-700',
@@ -34,7 +35,7 @@ const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 
 /**
- * step12e: "My requests" — when the customer asks the AI assistant for something we don't do
+ * step12e: "My requests" (2026-12-08: "Building together", with the live sessions on top) — when the customer asks the AI assistant for something we don't do
  * yet, it saves the request for the team. The team marks it Planned, Available now or Not
  * planned, with a note; the customer follows it here (and is texted / emailed when it's done).
  * The customer can also type a request here directly ("New request").
@@ -59,6 +60,9 @@ export function RequestsPage() {
         description={t('requests.description')}
         actions={newButton}
       />
+
+      {/* 2026-12-08: live assistance sessions (shared tab + voice). */}
+      <LiveSessions />
 
       {requests.error ? (
         <p className="text-sm text-destructive">{requests.error.message}</p>
@@ -169,6 +173,11 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
       <div className="flex flex-wrap items-center gap-2">
         {done && <CheckCircle2 className="size-4 text-emerald-600" />}
         <p className="font-medium text-[#0B1C2C]">{r.summary}</p>
+        {r.channel === 'LIVE' && (
+          <Badge variant="outline" className="border-brand/30 bg-brand/5 text-brand">
+            {t('requests.fromLive')}
+          </Badge>
+        )}
         <Badge variant="outline" className={cn('ml-auto', STATUS_CLASS[status])}>
           {statusLabel(status)}
         </Badge>

@@ -31,8 +31,9 @@ export const MODULES: NavItem[] = [
   { labelKey: 'nav.businesses', to: '/dashboard/register', icon: Building2, hidden: true },
   { labelKey: 'nav.bookkeeping', to: '/dashboard/bookkeeping', icon: BookOpenCheck },
   { labelKey: 'nav.contacts', to: '/dashboard/contacts', icon: BookUser },
-  // step12e: what they asked the AI for that we don't do yet.
-  { labelKey: 'nav.requests', to: '/dashboard/requests', icon: Lightbulb, assistant: true },
+  // step12e: what they asked the AI for that we don't do yet. 2026-12-08: "Building
+  // together" — their requests and live assistance sessions.
+  { labelKey: 'nav.requests', to: '/dashboard/building-together', icon: Lightbulb, assistant: true },
 ]
 
 /** The modules shown to this customer (hidden ones out; the assistant only while it is on). */

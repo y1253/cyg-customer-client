@@ -108,7 +108,9 @@
     "welcomeHint": "Get our number by SMS — save it for later",
     "phonePrompt": "Your phone number — saved on your account:",
     "openLabel": "Talk to the AI assistant",
-    "sheetTitle": "AI assistant"
+    "sheetTitle": "AI assistant",
+    "liveTitle": "Live assistance",
+    "liveHint": "Share this tab and talk — the AI sees your screen"
   },
   "documents": {
     "openLabel": "Your documents, and how to send them",
@@ -135,5 +137,34 @@
     "qrHelp": "Scan with your phone's camera, then take photos or pick files. The code works for 30 minutes.",
     "received_one": "{{count}} file received",
     "received_other": "{{count}} files received"
+  },
+  "live": {
+    "consentTitle": "Live assistance",
+    "consentIntro": "Show the assistant what you mean and talk it through out loud.",
+    "consentScreen": "You share this tab only — the assistant sees this page and your mouse.",
+    "consentVoice": "You talk with your microphone; the assistant answers out loud.",
+    "consentPointer": "The assistant can point at things and scroll. It clicks or types only after you say yes. Press Esc to stop it.",
+    "consentRecord": "The session is recorded (screen and voice) so our team can follow up.",
+    "start": "Share this tab and start",
+    "starting": "Starting…",
+    "chooseTab": "In the window that opens, choose this tab.",
+    "notSupported": "Your browser cannot share its tab. Use Chrome or Edge on a computer.",
+    "notThisTab": "Please share this browser tab (not a window or your whole screen).",
+    "micDenied": "Allow the microphone to talk with the assistant.",
+    "shareDenied": "Sharing was cancelled.",
+    "offline": "Not connected to the server yet — try again in a moment.",
+    "failed": "The live assistant could not start: {{message}}",
+    "bar": "Sharing with your assistant",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "stop": "Stop",
+    "ended": "Live session ended. It is saved under Building together.",
+    "wantsClick": "Your assistant wants to click “{{label}}”",
+    "wantsType": "Your assistant wants to type “{{text}}” in “{{label}}”",
+    "allow": "Yes, go ahead",
+    "deny": "No",
+    "confirmHint": "Say yes or press Enter · Esc to refuse",
+    "agent": "Assistant",
+    "leaveWarning": "Leaving this page ends the live session."
   }
 }

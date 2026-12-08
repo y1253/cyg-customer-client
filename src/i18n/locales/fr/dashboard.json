@@ -4,7 +4,7 @@
     "businesses": "Mes entreprises",
     "bookkeeping": "Tenue de livres",
     "contacts": "Contacts",
-    "requests": "Mes demandes",
+    "requests": "Construisons ensemble",
     "account": "Mon compte",
     "dashboard": "Tableau de bord",
     "subscribe": "S’abonner"
@@ -213,8 +213,8 @@
     "removeDescription": "L’assistant ne saura plus qui est cette personne. Les appels et textos déjà faits restent dans votre historique."
   },
   "requests": {
-    "title": "Mes demandes",
-    "description": "Une chose que nous ne faisons pas encore ? Demandez-la ici ou par l’assistant IA. Notre équipe examine chaque demande.",
+    "title": "Construisons ensemble",
+    "description": "Demandez ce que nous ne faisons pas encore, montrez-nous un problème ou parlez-en en direct avec l’assistant. Notre équipe examine chaque demande.",
     "new": "Nouvelle demande",
     "emptyTitle": "Aucune demande pour l’instant",
     "emptyText": "Demandez une chose que nous ne faisons pas encore, ici ou par l’assistant, et suivez-la sur cette page.",
@@ -231,6 +231,28 @@
       "PLANNED": "Prévue",
       "DONE": "Offert maintenant",
       "DECLINED": "Non prévue"
+    },
+    "fromLive": "D’une séance en direct",
+    "live": {
+      "title": "Séances en direct",
+      "start": "Lancer l’assistance en direct",
+      "intro": "Partagez cet onglet et parlez à l’assistant : il voit votre écran et peut vous montrer où trouver les choses. Chaque séance est enregistrée pour notre équipe.",
+      "empty": "Aucune séance en direct pour l’instant.",
+      "status": {
+        "ACTIVE": "En cours",
+        "PROCESSING": "Enregistrement de la vidéo…",
+        "DONE": "Enregistrée",
+        "FAILED": "Non enregistrée"
+      },
+      "minutes": "{{count}} min",
+      "summaryPending": "Le résumé est en cours de rédaction…",
+      "noSummary": "Aucun résumé.",
+      "request": "Demande : {{summary}}",
+      "showConversation": "Afficher la conversation",
+      "hideConversation": "Masquer la conversation",
+      "you": "Vous",
+      "agent": "Assistant",
+      "action": "L’assistant a fait"
     }
   },
   "phoneUpload": {

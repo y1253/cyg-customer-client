@@ -4,7 +4,7 @@
     "businesses": "My businesses",
     "bookkeeping": "Bookkeeping",
     "contacts": "Contacts",
-    "requests": "My requests",
+    "requests": "Building together",
     "account": "My account",
     "dashboard": "Dashboard",
     "subscribe": "Subscribe"
@@ -213,8 +213,8 @@
     "removeDescription": "The assistant will no longer know who they are. Calls and texts already made stay in your history."
   },
   "requests": {
-    "title": "My requests",
-    "description": "Something we don’t do yet? Ask here or through the AI assistant. Our team reviews every request.",
+    "title": "Building together",
+    "description": "Ask for what we don’t do yet, show us a problem, or talk it through live with the assistant. Our team reviews every request.",
     "new": "New request",
     "emptyTitle": "No requests yet",
     "emptyText": "Ask for something we don’t do yet — here, or by asking the assistant — and follow it on this page.",
@@ -231,6 +231,28 @@
       "PLANNED": "Planned",
       "DONE": "Available now",
       "DECLINED": "Not planned"
+    },
+    "fromLive": "From a live session",
+    "live": {
+      "title": "Live sessions",
+      "start": "Start live assistance",
+      "intro": "Share this tab and talk to the assistant: it sees your screen and can show you where things are. Each session is recorded for our team.",
+      "empty": "No live sessions yet.",
+      "status": {
+        "ACTIVE": "In progress",
+        "PROCESSING": "Saving the video…",
+        "DONE": "Saved",
+        "FAILED": "Not saved"
+      },
+      "minutes": "{{count}} min",
+      "summaryPending": "The summary is being written…",
+      "noSummary": "No summary.",
+      "request": "Request: {{summary}}",
+      "showConversation": "Show the conversation",
+      "hideConversation": "Hide the conversation",
+      "you": "You",
+      "agent": "Assistant",
+      "action": "Assistant did"
     }
   },
   "phoneUpload": {

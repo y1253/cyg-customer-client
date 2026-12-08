@@ -109,7 +109,9 @@
     "welcomeHint": "Recevez notre numéro par texto pour l’enregistrer",
     "phonePrompt": "Votre numéro de téléphone (enregistré dans votre compte) :",
     "openLabel": "Parler à l’assistant IA",
-    "sheetTitle": "Assistant IA"
+    "sheetTitle": "Assistant IA",
+    "liveTitle": "Assistance en direct",
+    "liveHint": "Partagez cet onglet et parlez : l’IA voit votre écran"
   },
   "documents": {
     "openLabel": "Vos documents, et comment nous les envoyer",
@@ -139,5 +141,34 @@
     "received_one": "{{count}} fichier reçu",
     "received_other": "{{count}} fichiers reçus",
     "received_many": "{{count}} fichiers reçus"
+  },
+  "live": {
+    "consentTitle": "Assistance en direct",
+    "consentIntro": "Montrez à l’assistant ce que vous voulez dire et expliquez-le de vive voix.",
+    "consentScreen": "Vous partagez cet onglet seulement : l’assistant voit cette page et votre souris.",
+    "consentVoice": "Vous parlez avec votre micro; l’assistant vous répond à voix haute.",
+    "consentPointer": "L’assistant peut pointer des éléments et faire défiler la page. Il ne clique ou n’écrit qu’après votre accord. Appuyez sur Échap pour l’arrêter.",
+    "consentRecord": "La séance est enregistrée (écran et voix) pour que notre équipe puisse y donner suite.",
+    "start": "Partager cet onglet et commencer",
+    "starting": "Démarrage…",
+    "chooseTab": "Dans la fenêtre qui s’ouvre, choisissez cet onglet.",
+    "notSupported": "Votre navigateur ne peut pas partager son onglet. Utilisez Chrome ou Edge sur un ordinateur.",
+    "notThisTab": "Veuillez partager cet onglet du navigateur (pas une fenêtre ni tout l’écran).",
+    "micDenied": "Autorisez le micro pour parler à l’assistant.",
+    "shareDenied": "Le partage a été annulé.",
+    "offline": "Pas encore connecté au serveur. Réessayez dans un instant.",
+    "failed": "L’assistant en direct n’a pas pu démarrer : {{message}}",
+    "bar": "Partage avec votre assistant",
+    "mute": "Couper le micro",
+    "unmute": "Réactiver le micro",
+    "stop": "Arrêter",
+    "ended": "Séance en direct terminée. Elle est enregistrée dans Construisons ensemble.",
+    "wantsClick": "Votre assistant veut cliquer sur « {{label}} »",
+    "wantsType": "Votre assistant veut écrire « {{text}} » dans « {{label}} »",
+    "allow": "Oui, allez-y",
+    "deny": "Non",
+    "confirmHint": "Dites oui ou appuyez sur Entrée · Échap pour refuser",
+    "agent": "Assistant",
+    "leaveWarning": "Quitter cette page met fin à la séance en direct."
   }
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Loader2, MessageCircle, MessageSquareText, Mic, Phone, PhoneCall, Plus, Send, Sparkles } from 'lucide-react'
+import { Loader2, MessageCircle, MessageSquareText, Mic, MonitorUp, Phone, PhoneCall, Plus, Send, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { uploadAttachments } from '@/api/attachments'
 import { requestCallMe, requestWelcomeText } from '@/api/assistant'
+import { useLive } from '@/components/LiveAssist/LiveContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -138,8 +139,9 @@ function Way({
  * our AI number (call, text, WhatsApp), "Call me" and "Text me a welcome". Call me and the
  * welcome text need the customer's phone: without one the card asks for it first.
  */
-function ReachCard({ onChat }: { onChat: (dictate: boolean) => void }) {
+function ReachCard({ onChat, onLive }: { onChat: (dictate: boolean) => void; onLive: () => void }) {
   const { t } = useTranslation(['assistant', 'common'])
+  const live = useLive()
   const { customer } = useAuth()
   const book = useBook()
   const intake = useIntake()
@@ -195,6 +197,17 @@ function ReachCard({ onChat }: { onChat: (dictate: boolean) => void }) {
             <Mic className="size-3.5" /> {t('floating.dictate')}
           </Button>
         </div>
+
+        {/* 2026-12-08: share this tab and talk it through with the AI (live assistance). */}
+        {live.connected && live.phase !== 'live' && (
+          <Way
+            icon={<MonitorUp className="size-4" />}
+            title={t('floating.liveTitle')}
+            hint={t('floating.liveHint')}
+            busy={live.phase === 'starting'}
+            onClick={onLive}
+          />
+        )}
 
         {number && (
           <div className="mx-1 my-1 rounded-xl bg-muted/50 p-2.5">
@@ -327,6 +340,7 @@ export function FloatingChat() {
   const [open, setOpen] = useState(false)
   const [card, setCard] = useState(false)
   const [draft, setDraft] = useState<Draft>({ text: '', n: 0, dictate: false })
+  const live = useLive()
 
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -387,7 +401,15 @@ export function FloatingChat() {
             </span>
           </PopoverTrigger>
           <PopoverContent side="top" align="end" sideOffset={10} className="w-80 gap-0 overflow-hidden rounded-xl p-0">
-            {book(<ReachCard onChat={startChat} />)}
+            {book(
+              <ReachCard
+                onChat={startChat}
+                onLive={() => {
+                  setCard(false)
+                  live.open()
+                }}
+              />,
+            )}
           </PopoverContent>
         </Popover>
       )}

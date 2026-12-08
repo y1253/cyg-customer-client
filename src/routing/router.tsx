@@ -10,6 +10,7 @@ import { PlaidOAuthPage } from '@/components/Bookkeeping/PlaidOAuthPage'
 import { ConnectResultPage } from '@/components/Connect/ConnectResultPage'
 import { DashboardLayout } from '@/components/Dashboard/DashboardLayout'
 import { HomePage } from '@/components/Home/HomePage'
+import { LiveProvider } from '@/components/LiveAssist/LiveContext'
 import { PrivacyPage } from '@/components/Legal/PrivacyPage'
 import { SecurityPolicyPage } from '@/components/Legal/SecurityPolicyPage'
 import { CompanyPortalPage } from '@/components/Portal/CompanyPortalPage'
@@ -43,7 +44,12 @@ export const router = createBrowserRouter([
       { path: '/plaid/oauth', element: <PlaidOAuthPage /> },
       {
         path: '/dashboard',
-        element: <DashboardLayout />,
+        // 2026-12-08: live assistance — the dashboard's websocket opens with the page.
+        element: (
+          <LiveProvider>
+            <DashboardLayout />
+          </LiveProvider>
+        ),
         children: [
           // step2 (2026-11-09): the Overview and AI assistant pages are gone — both open
           // Bookkeeping (old links and bookmarks keep working); the AI is the chat bubble.
@@ -51,7 +57,9 @@ export const router = createBrowserRouter([
           // step11 (2026-11-23): each tab of a book is its own URL (`useBookView`).
           { path: 'bookkeeping/:view?', element: <BookkeepingRoute /> },
           { path: 'contacts', element: <ContactsPage /> },
-          { path: 'requests', element: <RequestsPage /> },
+          // 2026-12-08: "My requests" became "Building together" (requests + live sessions).
+          { path: 'building-together', element: <RequestsPage /> },
+          { path: 'requests', element: <Navigate to="/dashboard/building-together" replace /> },
           { path: 'account', element: <AccountPage /> },
           // 2026-11-25: the plan. A locked account sees only this and My account.
           { path: 'subscribe', element: <SubscribePage /> },

@@ -32,6 +32,8 @@ export function useRefreshEverything() {
         ['customer-me'],
         BANK_FEEDS_KEY,
         ['feature-requests'],
+        // 2026-12-08: a live session's video and summary are saved after it ends.
+        ['live-sessions'],
         CONVERSATIONS_KEY,
         CONVERSATION_KEY,
         ASSISTANT_RULES_KEY,
