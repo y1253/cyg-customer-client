@@ -24,7 +24,8 @@ const INTERACTIVE = [
 ].join(',')
 
 const ids = new WeakMap<Element, string>()
-const byId = new Map<string, WeakRef<Element>>()
+/** Each id's element, and what it was (role + label) when it was given out. */
+const byId = new Map<string, { ref: WeakRef<Element>; role: string; label: string }>()
 let next = 1
 
 function idOf(el: Element): string {
@@ -32,14 +33,30 @@ function idOf(el: Element): string {
   if (!id) {
     id = `e${next++}`
     ids.set(el, id)
-    byId.set(id, new WeakRef(el))
+    byId.set(id, { ref: new WeakRef(el), role: roleOf(el), label: labelOf(el) })
   }
   return id
 }
 
+/**
+ * The element an id names. When React re-rendered it away (2026-12-08: "That element is not
+ * on the page any more" on a click the customer had just asked for), the ONE visible element
+ * now showing the same role and label stands in for it; two or more = null (never a guess).
+ */
 export function elementById(id: string): HTMLElement | null {
-  const el = byId.get(id)?.deref()
-  return el instanceof HTMLElement && el.isConnected ? el : null
+  const known = byId.get(id)
+  if (!known) return null
+  const el = known.ref.deref()
+  if (el instanceof HTMLElement && el.isConnected) return el
+  if (!known.label) return null
+  const same: HTMLElement[] = []
+  for (const c of document.querySelectorAll(INTERACTIVE)) {
+    if (c instanceof HTMLElement && visible(c) && roleOf(c) === known.role && labelOf(c) === known.label) {
+      same.push(c)
+      if (same.length > 1) return null
+    }
+  }
+  return same[0] ?? null
 }
 
 const squash = (s: string | null | undefined, max = 80) =>

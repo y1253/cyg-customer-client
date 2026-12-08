@@ -8,7 +8,7 @@ import i18n from '@/i18n'
 import { useFloatingChatState } from '@/lib/floating-chat'
 import { LiveSocket, type LiveMessage } from '@/lib/live-socket'
 import { LiveConsentDialog } from './LiveConsentDialog'
-import { LiveOverlay, type AgentMark, type PendingConfirm } from './LiveOverlay'
+import { LiveOverlay, type AgentMark } from './LiveOverlay'
 import { describeTarget, elementById, forbiddenClick, labelOf, pageMap, typeInto } from './page-map'
 
 type Phase = 'idle' | 'starting' | 'live'
@@ -79,10 +79,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(false)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [mark, setMark] = useState<AgentMark | null>(null)
-  const [confirm, setConfirm] = useState<PendingConfirm | null>(null)
   const session = useRef<Session | null>(null)
   const pointer = useRef<{ x: number; y: number; target: string | null } | null>(null)
-  const confirmAnswer = useRef<((yes: boolean) => void) | null>(null)
 
   // The socket lives as long as the dashboard (and the sign-in) does.
   useEffect(() => {
@@ -108,7 +106,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         socket?.send({ type: 'stop', sessionId: s.id })
         if (token) void stopLiveSession(token, s.id)
       }
-      confirmAnswer.current?.(false)
       s.timers.forEach(clearInterval)
       s.cleanup.forEach((f) => f())
       const rec = s.recorder
@@ -129,7 +126,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       setPhase('idle')
       setStartedAt(null)
       setMark(null)
-      setConfirm(null)
       setNotice(i18n.t('assistant:live.ended'))
       setTimeout(() => setNotice(null), 6000)
       void queryClient.invalidateQueries({ queryKey: LIVE_SESSIONS_KEY })
@@ -147,18 +143,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     c.height = Math.round(v.videoHeight * scale)
     c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height)
     return c.toDataURL('image/jpeg', FRAME_QUALITY)
-  }, [])
-
-  /** Asks the customer on screen (or by voice, through the server) before a click / typing. */
-  const ask = useCallback((c: PendingConfirm) => {
-    setConfirm(c)
-    return new Promise<boolean>((resolve) => {
-      confirmAnswer.current = (yes) => {
-        confirmAnswer.current = null
-        setConfirm(null)
-        resolve(yes)
-      }
-    })
   }, [])
 
   /** One command from the agent → its result. */
@@ -208,8 +192,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           show(el, 'point')
           const label = labelOf(el) || el.tagName.toLowerCase()
           const text = action === 'type_text' ? String(cmd.text ?? '').slice(0, 2000) : null
-          const yes = await ask({ label, text, why: String(cmd.why ?? '') })
-          if (!yes) return { ok: false, error: 'The customer said no.' }
+          // 2026-12-08 part 2 (user's decision): no question asked — it shows where, then acts.
+          await sleep(350)
           if (text !== null) {
             return typeInto(el, text) ? { ok: true, label: `“${label}”` } : { ok: false, error: 'Not a text field.' }
           }
@@ -221,7 +205,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           return { ok: false, error: `unknown command ${action}` }
       }
     },
-    [ask, navigate, snap],
+    [navigate, snap],
   )
 
   // Messages from the server: the agent's commands, a spoken yes / no, the end.
@@ -234,8 +218,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         void run((msg.command as Record<string, unknown>) ?? {}).then((result) =>
           socket.send({ type: 'result', requestId: msg.requestId as string, result }),
         )
-      } else if (msg.type === 'confirm') {
-        confirmAnswer.current?.(msg.yes === true)
       } else if (msg.type === 'ended') {
         void finish(false)
       }
@@ -246,13 +228,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (phase !== 'live') return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        confirmAnswer.current?.(false)
-        setMark(null)
-      } else if (e.key === 'Enter' && confirmAnswer.current) {
-        e.preventDefault()
-        confirmAnswer.current(true)
-      }
+      if (e.key === 'Escape') setMark(null)
     }
     const onLeave = (e: BeforeUnloadEvent) => {
       e.preventDefault()
@@ -466,8 +442,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         onMute={toggleMute}
         onStop={() => void finish(true)}
         mark={mark}
-        confirm={confirm}
-        onAnswer={(yes) => confirmAnswer.current?.(yes)}
         notice={notice}
       />
     </LiveCtx.Provider>

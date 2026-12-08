@@ -147,7 +147,7 @@
     "consentIntro": "Montrez à l’assistant ce que vous voulez dire et expliquez-le de vive voix.",
     "consentScreen": "Vous partagez cet onglet seulement : l’assistant voit cette page et votre souris.",
     "consentVoice": "Vous parlez avec votre micro; l’assistant vous répond à voix haute.",
-    "consentPointer": "L’assistant peut pointer des éléments et faire défiler la page. Il ne clique ou n’écrit qu’après votre accord. Appuyez sur Échap pour l’arrêter.",
+    "consentPointer": "L’assistant peut pointer des éléments, faire défiler la page, et cliquer ou écrire pour vous quand vous le demandez. Appuyez sur Échap pour retirer son pointeur.",
     "consentRecord": "La séance est enregistrée (écran et voix) pour que notre équipe puisse y donner suite.",
     "start": "Partager cet onglet et commencer",
     "starting": "Démarrage…",
@@ -163,11 +163,6 @@
     "unmute": "Réactiver le micro",
     "stop": "Arrêter",
     "ended": "Séance en direct terminée. Elle est enregistrée dans Construisons ensemble.",
-    "wantsClick": "Votre assistant veut cliquer sur « {{label}} »",
-    "wantsType": "Votre assistant veut écrire « {{text}} » dans « {{label}} »",
-    "allow": "Oui, allez-y",
-    "deny": "Non",
-    "confirmHint": "Dites oui ou appuyez sur Entrée · Échap pour refuser",
     "agent": "Assistant",
     "leaveWarning": "Quitter cette page met fin à la séance en direct."
   }

@@ -143,7 +143,7 @@
     "consentIntro": "Show the assistant what you mean and talk it through out loud.",
     "consentScreen": "You share this tab only — the assistant sees this page and your mouse.",
     "consentVoice": "You talk with your microphone; the assistant answers out loud.",
-    "consentPointer": "The assistant can point at things and scroll. It clicks or types only after you say yes. Press Esc to stop it.",
+    "consentPointer": "The assistant can point at things, scroll, and click or type for you when you ask. Press Esc to take its pointer away.",
     "consentRecord": "The session is recorded (screen and voice) so our team can follow up.",
     "start": "Share this tab and start",
     "starting": "Starting…",
@@ -159,11 +159,6 @@
     "unmute": "Unmute",
     "stop": "Stop",
     "ended": "Live session ended. It is saved under Building together.",
-    "wantsClick": "Your assistant wants to click “{{label}}”",
-    "wantsType": "Your assistant wants to type “{{text}}” in “{{label}}”",
-    "allow": "Yes, go ahead",
-    "deny": "No",
-    "confirmHint": "Say yes or press Enter · Esc to refuse",
     "agent": "Assistant",
     "leaveWarning": "Leaving this page ends the live session."
   }

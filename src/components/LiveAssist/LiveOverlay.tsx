@@ -8,9 +8,6 @@ import { cn } from '@/lib/utils'
 /** Where the agent's pointer is: on an element, pointing or highlighting it. */
 export type AgentMark = { kind: 'point' | 'highlight'; el: HTMLElement; n: number }
 
-/** A click / typing waiting for the customer's yes. */
-export type PendingConfirm = { label: string; text: string | null; why: string }
-
 type Rect = { x: number; y: number; w: number; h: number }
 
 /** Follows an element on screen (it may scroll or move) while the mark is shown. */
@@ -46,7 +43,7 @@ function elapsed(since: number): string {
 /**
  * 2026-12-08: what live assistance draws over every page — a glowing ring around the whole
  * window while the tab is shared, the bar on top (time, mute, stop), the agent's own
- * pointer and highlight, and its "may I click?" bubble. All of it sits in a portal marked
+ * pointer and highlight. All of it sits in a portal marked
  * `data-live-ignore`, so the agent never lists or clicks its own controls.
  */
 export function LiveOverlay({
@@ -56,8 +53,6 @@ export function LiveOverlay({
   onMute,
   onStop,
   mark,
-  confirm,
-  onAnswer,
   notice,
 }: {
   live: boolean
@@ -66,8 +61,6 @@ export function LiveOverlay({
   onMute: () => void
   onStop: () => void
   mark: AgentMark | null
-  confirm: PendingConfirm | null
-  onAnswer: (yes: boolean) => void
   notice: string | null
 }) {
   const { t } = useTranslation('assistant')
@@ -150,28 +143,6 @@ export function LiveOverlay({
             </div>
           )}
 
-          {confirm && (
-            <div
-              role="dialog"
-              className="fixed bottom-24 left-1/2 z-[9999] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-2 ring-[#3BBFB4]"
-            >
-              <p className="font-medium text-[#0B1C2C]">
-                {confirm.text !== null
-                  ? t('live.wantsType', { text: confirm.text, label: confirm.label })
-                  : t('live.wantsClick', { label: confirm.label })}
-              </p>
-              {confirm.why && <p className="mt-1 text-sm text-muted-foreground">{confirm.why}</p>}
-              <div className="mt-3 flex items-center gap-2">
-                <Button type="button" onClick={() => onAnswer(true)} className="bg-brand text-white hover:bg-brand/85">
-                  {t('live.allow')}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => onAnswer(false)}>
-                  {t('live.deny')}
-                </Button>
-                <span className="ml-auto text-xs text-muted-foreground">{t('live.confirmHint')}</span>
-              </div>
-            </div>
-          )}
         </>
       )}
 
