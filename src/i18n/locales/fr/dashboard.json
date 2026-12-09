@@ -214,7 +214,7 @@
   },
   "requests": {
     "title": "Construisons ensemble",
-    "description": "Demandez ce que nous ne faisons pas encore, montrez-nous un problème ou parlez-en en direct avec l’assistant. Notre équipe examine chaque demande.",
+    "description": "Demandez ce que nous ne faisons pas encore ou montrez-nous un problème. Notre équipe examine chaque demande.",
     "new": "Nouvelle demande",
     "emptyTitle": "Aucune demande pour l’instant",
     "emptyText": "Demandez une chose que nous ne faisons pas encore, ici ou par l’assistant, et suivez-la sur cette page.",
@@ -230,28 +230,6 @@
       "PLANNED": "Prévue",
       "DONE": "Terminée",
       "DECLINED": "Refusée"
-    },
-    "fromLive": "D’une séance en direct",
-    "live": {
-      "title": "Séances en direct",
-      "start": "Lancer l’assistance en direct",
-      "intro": "Partagez cet onglet et parlez à l’assistant : il voit votre écran et peut vous montrer où trouver les choses. Chaque séance est enregistrée pour notre équipe.",
-      "empty": "Aucune séance en direct pour l’instant.",
-      "status": {
-        "ACTIVE": "En cours",
-        "PROCESSING": "Enregistrement de la vidéo…",
-        "DONE": "Enregistrée",
-        "FAILED": "Non enregistrée"
-      },
-      "minutes": "{{count}} min",
-      "summaryPending": "Le résumé est en cours de rédaction…",
-      "noSummary": "Aucun résumé.",
-      "request": "Demande : {{summary}}",
-      "showConversation": "Afficher la conversation",
-      "hideConversation": "Masquer la conversation",
-      "you": "Vous",
-      "agent": "Assistant",
-      "action": "L’assistant a fait"
     },
     "dates": {
       "OPEN": "Envoyée le {{date}}",
@@ -271,10 +249,6 @@
       "open": "Non terminées"
     },
     "noMatch": "Aucune demande ne correspond.",
-    "screenRecording": "Enregistrement d'écran",
-    "watch": "Voir l'enregistrement",
-    "videoProcessing": "Vidéo en préparation…",
-    "videoFailed": "La vidéo n'a pas pu être enregistrée.",
     "report": {
       "button": "Signaler un problème ou suggérer une fonctionnalité",
       "bug": "Signaler un problème",
@@ -292,10 +266,11 @@
       "bugWhatPlaceholder": "ex. Enregistrer un nom dans le grand livre ne fait rien",
       "recordTitle": "Titre (facultatif)",
       "recordTitlePlaceholder": "Laissé vide, nous en écrivons un à partir de ce que vous dites",
-      "recordNote": "Nous enregistrons cet onglet, votre souris et votre voix — aucune IA n’est en ligne. Appuyez sur Arrêter en haut quand vous avez terminé ; l’enregistrement se retrouve sous Construisons ensemble.",
+      "recordNote": "Nous enregistrons cet onglet, votre souris et votre voix — aucune IA n’est en ligne. Appuyez sur Arrêter en haut quand vous avez terminé ; nous rédigeons votre demande et elle apparaît sous Construisons ensemble.",
       "recordStart": "Partager cet onglet et enregistrer",
       "back": "Retour"
-    }
+    },
+    "writing": "Rédaction de votre demande…"
   },
   "phoneUpload": {
     "title": "Envoyez vos documents",

@@ -5,7 +5,6 @@ import type { FeatureType } from '@/api/featureRequests'
 import { startLiveSession, startRecording as startRecordingApi, stopLiveSession } from '@/api/live'
 import { useAuth } from '@/context/AuthContext'
 import { FEATURE_REQUESTS_KEY } from '@/hooks/useFeatureRequests'
-import { LIVE_SESSIONS_KEY } from '@/hooks/useLiveSessions'
 import i18n from '@/i18n'
 import { useFloatingChatState } from '@/lib/floating-chat'
 import { LiveSocket, type LiveMessage } from '@/lib/live-socket'
@@ -218,9 +217,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       setMark(null)
       setNotice(i18n.t(s.mode === 'record' ? 'assistant:live.recordSaved' : 'assistant:live.ended'))
       setTimeout(() => setNotice(null), 6000)
-      void queryClient.invalidateQueries({ queryKey: LIVE_SESSIONS_KEY })
-      // The request is filed when it stops: the badge and Building together show it.
-      if (s.mode === 'record') setTimeout(() => void queryClient.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }), 1500)
+      // A request is filed when it stops: the badge and Building together show it.
+      setTimeout(() => void queryClient.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }), 1500)
     },
     [socket, token, queryClient],
   )

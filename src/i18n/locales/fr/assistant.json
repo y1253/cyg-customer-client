@@ -162,11 +162,11 @@
     "mute": "Couper le micro",
     "unmute": "Réactiver le micro",
     "stop": "Arrêter",
-    "ended": "Séance en direct terminée. Elle est enregistrée dans Construisons ensemble.",
+    "ended": "Séance en direct terminée. Ce que vous avez demandé se trouve sous Construisons ensemble.",
     "agent": "Assistant",
     "leaveWarning": "Quitter cette page met fin à la séance en direct.",
     "recordBar": "Enregistrement de votre écran",
-    "recordSaved": "Enregistrement sauvegardé — suivez-le sous Construisons ensemble.",
+    "recordSaved": "Merci — nous rédigeons votre demande. Suivez-la sous Construisons ensemble.",
     "recordBusy": "Une séance en direct est déjà en cours — arrêtez-la d’abord."
   }
 }

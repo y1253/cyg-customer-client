@@ -29,8 +29,8 @@ export type FeatureRequest = {
   plannedAt: string | null
   declinedAt: string | null
   doneAt: string | null
-  /** Its video (a screen recording or a live session): PROCESSING while it is being made. */
-  video: { status: 'ACTIVE' | 'PROCESSING' | 'DONE' | 'FAILED'; hasVideo: boolean } | null
+  /** The AI is still writing it up (from a screen recording or a live session). */
+  writing: boolean
 }
 
 export async function fetchFeatureRequests(token: string): Promise<FeatureRequest[]> {
@@ -51,11 +51,4 @@ export async function createFeatureRequest(
   })
   if (!res.ok) throw await errorFrom(res)
   return res.json() as Promise<FeatureRequest>
-}
-
-/** A short-lived URL the `<video>` plays (it cannot send the sign-in header). */
-export async function fetchRequestVideoUrl(token: string, id: number): Promise<string> {
-  const res = await fetchWithAuth(token, `/api/feature-requests/${id}/video-link`)
-  if (!res.ok) throw await errorFrom(res)
-  return ((await res.json()) as { url: string }).url
 }

@@ -1,18 +1,14 @@
 import { useState } from 'react'
-import { Bug, CheckCircle2, Lightbulb, Loader2, MonitorPlay, Plus, Video } from 'lucide-react'
+import { Bug, CheckCircle2, Lightbulb, Loader2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { fetchRequestVideoUrl, INCOMPLETE, type FeatureRequest, type FeatureStatus, type FeatureType } from '@/api/featureRequests'
+import { INCOMPLETE, type FeatureRequest, type FeatureStatus, type FeatureType } from '@/api/featureRequests'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useAuth } from '@/context/AuthContext'
-import { useAssistantEnabled } from '@/hooks/useAssistant'
 import { useFeatureRequests } from '@/hooks/useFeatureRequests'
 import i18n, { currentLocale } from '@/i18n'
 import { cn } from '@/lib/utils'
-import { LiveSessions } from './LiveSessions'
 import { ReportDialog } from './ReportDialog'
 
 const STATUS_CLASS: Record<FeatureStatus, string> = {
@@ -57,15 +53,15 @@ function statusDates(r: FeatureRequest): string {
 }
 
 /**
- * step12e: "My requests" (2026-12-08: "Building together", with the live sessions on top).
- * 2026-12-09: bug reports and feature requests — from the AI, typed, or a screen recording
- * with the customer's voice (the bug button). Each shows its type, its status with the date
- * of every step (Submitted · Viewed · Planned · Complete), the team's note, and its video.
+ * step12e: "My requests" (2026-12-08: "Building together"). 2026-12-09: bug reports and
+ * feature requests — typed, or written up by the AI from a screen recording or a live
+ * session. Part 2: ONLY the requests — its type, its text, its status with the date of every
+ * step (Submitted · Viewed · Planned · Complete) and the team's note; never a video or a
+ * conversation (staff have those).
  */
 export function RequestsPage() {
   const { t } = useTranslation(['dashboard', 'common'])
   const requests = useFeatureRequests()
-  const assistantOn = useAssistantEnabled()
   const all = requests.data ?? []
   const [filter, setFilter] = useState<Filter>('all')
   const list = all.filter(FILTERS[filter])
@@ -81,9 +77,6 @@ export function RequestsPage() {
   return (
     <>
       <PageHeader title={t('requests.title')} description={t('requests.description')} actions={newButton} />
-
-      {/* 2026-12-08: live assistance sessions (shared tab + voice with the AI). */}
-      {assistantOn && <LiveSessions />}
 
       {requests.error ? (
         <p className="text-sm text-destructive">{requests.error.message}</p>
@@ -140,8 +133,6 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
   const status: FeatureStatus = r.status in STATUS_CLASS ? r.status : 'OPEN'
   const type: FeatureType = r.type === 'BUG' ? 'BUG' : 'FEATURE'
   const done = r.status === 'DONE'
-  const video = r.video
-  const processing = video && (video.status === 'ACTIVE' || video.status === 'PROCESSING')
   return (
     <li className={cn('rounded-2xl bg-white px-5 py-4 ring-1 ring-black/5', done && 'ring-emerald-200')}>
       <div className="flex flex-wrap items-center gap-2">
@@ -151,82 +142,28 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
           {t(`requests.type.${type}`)}
         </Badge>
         <p className="font-medium text-[#0B1C2C]">{r.summary}</p>
-        {r.channel === 'LIVE' && (
-          <Badge variant="outline" className="border-brand/30 bg-brand/5 text-brand">
-            {t('requests.fromLive')}
-          </Badge>
-        )}
-        {r.channel === 'RECORD' && (
-          <Badge variant="outline" className="gap-1 border-red-200 bg-red-50 text-red-700">
-            <MonitorPlay className="size-3" /> {t('requests.screenRecording')}
-          </Badge>
-        )}
         <Badge variant="outline" className={cn('ml-auto', STATUS_CLASS[status])}>
           {statusLabel(status)}
         </Badge>
       </div>
-      <p className="mt-1.5 text-sm whitespace-pre-line text-muted-foreground">“{r.request}”</p>
+      {r.writing ? (
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Loader2 className="size-3.5 animate-spin" /> {t('requests.writing')}
+        </p>
+      ) : (
+        <p className="mt-1.5 text-sm whitespace-pre-line text-muted-foreground">“{r.request}”</p>
+      )}
       {r.staffNote && (
         <p className="mt-2 rounded-lg bg-brand/5 px-3 py-2 text-sm text-[#0B1C2C]">
           <span className="font-medium">{t('requests.fromTeam')} </span>
           {r.staffNote}
         </p>
       )}
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p className="text-xs text-muted-foreground">
-          {statusDates(r)}
-          {r.book && ` · ${r.book}`}
-        </p>
-        {processing ? (
-          <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3 animate-spin" /> {t('requests.videoProcessing')}
-          </span>
-        ) : video?.hasVideo ? (
-          <WatchButton request={r} />
-        ) : video?.status === 'FAILED' && r.channel === 'RECORD' ? (
-          <span className="ml-auto text-xs text-muted-foreground">{t('requests.videoFailed')}</span>
-        ) : null}
-      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {statusDates(r)}
+        {r.book && ` · ${r.book}`}
+      </p>
     </li>
   )
 }
 
-/** Their own video (a screen recording or a live session), streamed with seeking. */
-function WatchButton({ request: r }: { request: FeatureRequest }) {
-  const { t } = useTranslation(['dashboard', 'common'])
-  const { token } = useAuth()
-  const [url, setUrl] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-
-  const open = () => {
-    if (!token) return
-    setError(null)
-    setLoading(true)
-    fetchRequestVideoUrl(token, r.id)
-      .then(setUrl)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
-      .finally(() => setLoading(false))
-  }
-
-  return (
-    <>
-      <Button size="sm" variant="outline" onClick={open} disabled={loading} className="ml-auto h-7 gap-1.5">
-        {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Video className="size-3.5" />}
-        {t('requests.watch')}
-      </Button>
-      {error && <span className="text-xs text-destructive">{error}</span>}
-      <Dialog open={url !== null} onOpenChange={(o) => !o && setUrl(null)}>
-        <DialogContent className="sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>{r.summary}</DialogTitle>
-            <DialogDescription>{statusDates(r)}</DialogDescription>
-          </DialogHeader>
-          {url && (
-            <video controls autoPlay preload="metadata" src={url} className="max-h-[70vh] w-full rounded-lg bg-black" />
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
-  )
-}

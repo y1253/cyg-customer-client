@@ -6,7 +6,7 @@ export const FEATURE_REQUESTS_KEY = ['feature-requests'] as const
 
 /**
  * step12e: what the customer asked for (Building together, the bug button's badge). Polls
- * while a video is being made, so "Video processing…" turns into "Watch recording".
+ * while the AI is writing a request up, so its text appears without a reload.
  */
 export function useFeatureRequests() {
   const { token } = useAuth()
@@ -14,10 +14,7 @@ export function useFeatureRequests() {
     queryKey: FEATURE_REQUESTS_KEY,
     queryFn: () => fetchFeatureRequests(token!),
     enabled: !!token,
-    refetchInterval: (q) =>
-      q.state.data?.some((r) => r.video && (r.video.status === 'ACTIVE' || r.video.status === 'PROCESSING'))
-        ? 5000
-        : false,
+    refetchInterval: (q) => (q.state.data?.some((r) => r.writing) ? 5000 : false),
   })
 }
 
