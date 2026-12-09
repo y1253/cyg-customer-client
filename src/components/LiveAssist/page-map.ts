@@ -24,8 +24,8 @@ const INTERACTIVE = [
 ].join(',')
 
 const ids = new WeakMap<Element, string>()
-/** Each id's element, and what it was (role + label) when it was given out. */
-const byId = new Map<string, { ref: WeakRef<Element>; role: string; label: string }>()
+/** Each id's element. */
+const byId = new Map<string, { ref: WeakRef<Element> }>()
 let next = 1
 
 function idOf(el: Element): string {
@@ -33,30 +33,54 @@ function idOf(el: Element): string {
   if (!id) {
     id = `e${next++}`
     ids.set(el, id)
-    byId.set(id, { ref: new WeakRef(el), role: roleOf(el), label: labelOf(el) })
+    byId.set(id, { ref: new WeakRef(el) })
   }
   return id
 }
 
-/**
- * The element an id names. When React re-rendered it away (2026-12-08: "That element is not
- * on the page any more" on a click the customer had just asked for), the ONE visible element
- * now showing the same role and label stands in for it; two or more = null (never a guess).
- */
-export function elementById(id: string): HTMLElement | null {
-  const known = byId.get(id)
-  if (!known) return null
-  const el = known.ref.deref()
-  if (el instanceof HTMLElement && el.isConnected) return el
-  if (!known.label) return null
-  const same: HTMLElement[] = []
+/** Labels compared loosely: case, spaces and quotes ignored, one containing the other. */
+function fold(s: string): string {
+  return s.toLowerCase().replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim()
+}
+
+export function sameLabel(actual: string, wanted: string): boolean {
+  const a = fold(actual)
+  const w = fold(wanted)
+  if (!a || !w) return false
+  return a === w || a.includes(w) || w.includes(a)
+}
+
+/** The visible interactive elements whose label matches. */
+function byLabel(label: string): HTMLElement[] {
+  const hits: HTMLElement[] = []
   for (const c of document.querySelectorAll(INTERACTIVE)) {
-    if (c instanceof HTMLElement && visible(c) && roleOf(c) === known.role && labelOf(c) === known.label) {
-      same.push(c)
-      if (same.length > 1) return null
-    }
+    if (c instanceof HTMLElement && visible(c) && sameLabel(labelOf(c), label)) hits.push(c)
   }
-  return same[0] ?? null
+  return hits
+}
+
+/**
+ * The element the agent means: its id AND the label it read with it (2026-12-08 part 3 —
+ * session #4 pointed at "Names" and clicked "Bank feeds" while saying "the Problems chip",
+ * with ids it had never been given).
+ * - the id's element when it is still on the page and its label matches;
+ * - else the ONE visible element with that label (a stale or made-up id), an exact match first;
+ * - else an error naming what the id really is. Never a guess.
+ */
+export function findElement(id: string, label: string): { el: HTMLElement } | { error: string } {
+  const known = byId.get(id)
+  const el = known?.ref.deref()
+  const live = el instanceof HTMLElement && el.isConnected ? el : null
+  if (live && (!label || sameLabel(labelOf(live), label))) return { el: live }
+  if (label) {
+    const hits = byLabel(label)
+    const exact = hits.filter((h) => fold(labelOf(h)) === fold(label))
+    if (exact.length === 1) return { el: exact[0] }
+    if (hits.length === 1) return { el: hits[0] }
+    if (hits.length > 1) return { error: `Several elements read “${label}” — use the id from the newest list.` }
+  }
+  if (live) return { error: `${id} is “${labelOf(live)}”, not “${label}” — pick from the newest list.` }
+  return { error: `No “${label || id}” on the page now — use the newest list (navigate / click return it, or see_screen).` }
 }
 
 const squash = (s: string | null | undefined, max = 80) =>
@@ -118,6 +142,38 @@ export function pageMap(): { path: string; title: string; elements: PageElement[
     if (elements.length >= 300) break
   }
   return { path: location.pathname + location.search, title: document.title, elements }
+}
+
+/** The options a search / pick field shows now (a popup's, after typing), at most 20. */
+export function visibleOptions(): PageElement[] {
+  const out: PageElement[] = []
+  for (const el of document.querySelectorAll('[role=option]')) {
+    if (!visible(el)) continue
+    out.push({ id: idOf(el), role: 'option', text: labelOf(el) })
+    if (out.length >= 20) break
+  }
+  return out
+}
+
+/** Error / alert text visible on the page now (a dialog's "could not save"), at most 5. */
+export function pageNotices(): string[] {
+  const out: string[] = []
+  for (const el of document.querySelectorAll('[role=alert], .text-destructive')) {
+    if (!visible(el)) continue
+    const text = squash((el as HTMLElement).innerText, 200)
+    if (text && !out.includes(text)) out.push(text)
+    if (out.length >= 5) break
+  }
+  return out
+}
+
+/** The title of the dialog open now, or null. */
+export function openDialog(): string | null {
+  const dialogs = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(visible)
+  const top = dialogs[dialogs.length - 1]
+  if (!top) return null
+  const title = top.querySelector('h1, h2, h3, [data-slot=dialog-title]')
+  return squash(title?.textContent) || squash(top.getAttribute('aria-label')) || 'a dialog'
 }
 
 /** What the mouse is on, in words ("button “Save”"). */

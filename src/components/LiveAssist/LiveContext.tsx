@@ -9,7 +9,17 @@ import { useFloatingChatState } from '@/lib/floating-chat'
 import { LiveSocket, type LiveMessage } from '@/lib/live-socket'
 import { LiveConsentDialog } from './LiveConsentDialog'
 import { LiveOverlay, type AgentMark } from './LiveOverlay'
-import { describeTarget, elementById, forbiddenClick, labelOf, pageMap, typeInto } from './page-map'
+import {
+  describeTarget,
+  findElement,
+  forbiddenClick,
+  labelOf,
+  openDialog,
+  pageMap,
+  pageNotices,
+  typeInto,
+  visibleOptions,
+} from './page-map'
 
 type Phase = 'idle' | 'starting' | 'live'
 
@@ -149,8 +159,14 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const run = useCallback(
     async (cmd: Record<string, unknown>): Promise<Record<string, unknown>> => {
       const action = String(cmd.action ?? '')
-      const el = typeof cmd.elementId === 'string' ? elementById(cmd.elementId) : null
-      const needEl = () => ({ ok: false, error: 'That element is not on the page any more — call see_screen again.' })
+      // 2026-12-08 part 3: the id must agree with the label the agent read with it.
+      const found =
+        typeof cmd.elementId === 'string' ? findElement(cmd.elementId, typeof cmd.label === 'string' ? cmd.label : '') : null
+      const el = found && 'el' in found ? found.el : null
+      const needEl = () => ({
+        ok: false,
+        error: found && 'error' in found ? found.error : 'No element given — use an id from the newest list.',
+      })
       const show = (target: HTMLElement, kind: AgentMark['kind']) => {
         target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
         setMark({ kind, el: target, n: Date.now() })
@@ -167,7 +183,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           show(el, 'highlight')
           return { ok: true, label: `“${labelOf(el)}”` }
         case 'scroll': {
-          if (el) {
+          if (typeof cmd.elementId === 'string') {
+            if (!el) return needEl()
             el.scrollIntoView({ block: 'center', behavior: 'smooth' })
             return { ok: true, label: `to “${labelOf(el)}”` }
           }
@@ -183,7 +200,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           if (!/^\/dashboard(\/[\w\-/]*)?(\?[\w\-=&%.]*)?$/.test(path)) return { ok: false, error: 'Not a dashboard page.' }
           navigate(path)
           await sleep(800)
-          return { ok: true, path: location.pathname + location.search }
+          return { ok: true, path: location.pathname + location.search, page: pageMap() }
         }
         case 'click':
         case 'type_text': {
@@ -195,11 +212,23 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           // 2026-12-08 part 2 (user's decision): no question asked — it shows where, then acts.
           await sleep(350)
           if (text !== null) {
-            return typeInto(el, text) ? { ok: true, label: `“${label}”` } : { ok: false, error: 'Not a text field.' }
+            if (!typeInto(el, text)) return { ok: false, error: 'Not a text field.' }
+            // A search / pick field only filters: hand back what it offers now, to click.
+            await sleep(300)
+            const options = visibleOptions()
+            return { ok: true, label: `“${label}”`, ...(options.length ? { options } : {}), notices: pageNotices(), page: pageMap() }
           }
           el.click()
           await sleep(500)
-          return { ok: true, label: `“${label}”`, path: location.pathname + location.search }
+          // What the agent checks before it says "saved": errors shown, a dialog still open.
+          return {
+            ok: true,
+            label: `“${label}”`,
+            path: location.pathname + location.search,
+            notices: pageNotices(),
+            dialog: openDialog(),
+            page: pageMap(),
+          }
         }
         default:
           return { ok: false, error: `unknown command ${action}` }
