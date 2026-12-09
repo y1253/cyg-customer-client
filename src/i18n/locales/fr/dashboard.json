@@ -224,13 +224,12 @@
     "details": "Détails (facultatif)",
     "send": "Envoyer la demande",
     "fromTeam": "De notre équipe :",
-    "asked": "Demandé le {{date}}",
-    "availableSince": "offert depuis le {{date}}",
     "status": {
-      "OPEN": "Reçue",
+      "OPEN": "Envoyée",
+      "VIEWED": "Vue",
       "PLANNED": "Prévue",
-      "DONE": "Offert maintenant",
-      "DECLINED": "Non prévue"
+      "DONE": "Terminée",
+      "DECLINED": "Refusée"
     },
     "fromLive": "D’une séance en direct",
     "live": {
@@ -253,6 +252,49 @@
       "you": "Vous",
       "agent": "Assistant",
       "action": "L’assistant a fait"
+    },
+    "dates": {
+      "OPEN": "Envoyée le {{date}}",
+      "VIEWED": "Vue le {{date}}",
+      "PLANNED": "Prévue le {{date}}",
+      "DONE": "Terminée le {{date}}",
+      "DECLINED": "Refusée le {{date}}"
+    },
+    "type": {
+      "BUG": "Problème",
+      "FEATURE": "Fonctionnalité"
+    },
+    "filter": {
+      "all": "Toutes",
+      "bugs": "Problèmes",
+      "features": "Fonctionnalités",
+      "open": "Non terminées"
+    },
+    "noMatch": "Aucune demande ne correspond.",
+    "screenRecording": "Enregistrement d'écran",
+    "watch": "Voir l'enregistrement",
+    "videoProcessing": "Vidéo en préparation…",
+    "videoFailed": "La vidéo n'a pas pu être enregistrée.",
+    "report": {
+      "button": "Signaler un problème ou suggérer une fonctionnalité",
+      "bug": "Signaler un problème",
+      "feature": "Suggérer une fonctionnalité",
+      "mine": "Mes demandes",
+      "mineOpen": "Mes demandes · {{count}} non terminées",
+      "bugTitle": "Signaler un problème",
+      "featureTitle": "Suggérer une fonctionnalité",
+      "intro": "Écrivez-le, ou enregistrez votre écran en l’expliquant à voix haute — comme c’est le plus simple pour vous.",
+      "describe": "Le décrire",
+      "describeHint": "Écrivez ce qui s’est passé ou ce que vous aimeriez.",
+      "record": "Enregistrer mon écran",
+      "recordHint": "Montrez-nous sur cette page en nous l’expliquant.",
+      "bugWhat": "Qu’est-ce qui ne fonctionne pas ?",
+      "bugWhatPlaceholder": "ex. Enregistrer un nom dans le grand livre ne fait rien",
+      "recordTitle": "Titre (facultatif)",
+      "recordTitlePlaceholder": "Laissé vide, nous en écrivons un à partir de ce que vous dites",
+      "recordNote": "Nous enregistrons cet onglet, votre souris et votre voix — aucune IA n’est en ligne. Appuyez sur Arrêter en haut quand vous avez terminé ; l’enregistrement se retrouve sous Construisons ensemble.",
+      "recordStart": "Partager cet onglet et enregistrer",
+      "back": "Retour"
     }
   },
   "phoneUpload": {

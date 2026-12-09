@@ -8,6 +8,7 @@ import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react
 import { useTranslation } from 'react-i18next'
 import { BillingBanners } from '@/components/Billing/BillingBanners'
 import { DocumentsButton } from '@/components/Assistant/DocumentsButton'
+import { ReportButton } from '@/components/Requests/ReportButton'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { FloatingChat } from '@/components/Assistant/FloatingChat'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -191,7 +192,9 @@ export function DashboardLayout() {
 
       {/* step8: the AI chat, one click away on every page. step2 (2026-11-11): beside it, the
           paperclip — the book's documents and every way to send them in. Not while locked:
-          every call they make would answer 402. */}
+          every call they make would answer 402. 2026-12-09: left of it, the bug button —
+          report a bug / suggest a feature, typed or as a screen recording. */}
+      {open && <ReportButton />}
       {open && <DocumentsButton />}
       {open && <FloatingChat />}
     </div>

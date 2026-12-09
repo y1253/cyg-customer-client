@@ -47,3 +47,17 @@ export async function startLiveSession(
 export async function stopLiveSession(token: string, id: number): Promise<void> {
   await fetchWithAuth(token, `/api/live/sessions/${id}/stop`, { method: 'POST' }).catch(() => undefined)
 }
+
+/** 2026-12-09: a screen recording from the bug button (no AI) — stopped with `stopLiveSession`. */
+export async function startRecording(
+  token: string,
+  input: { type: 'BUG' | 'FEATURE'; summary?: string; details?: string; bookId?: number },
+): Promise<{ sessionId: number; maxMinutes: number }> {
+  const res = await fetchWithAuth(token, '/api/live/sessions/record', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!res.ok) throw await errorFrom(res)
+  return res.json() as Promise<{ sessionId: number; maxMinutes: number }>
+}

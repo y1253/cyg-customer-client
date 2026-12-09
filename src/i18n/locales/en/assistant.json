@@ -160,6 +160,9 @@
     "stop": "Stop",
     "ended": "Live session ended. It is saved under Building together.",
     "agent": "Assistant",
-    "leaveWarning": "Leaving this page ends the live session."
+    "leaveWarning": "Leaving this page ends the live session.",
+    "recordBar": "Recording your screen",
+    "recordSaved": "Recording saved — you can follow it under Building together.",
+    "recordBusy": "A live session is already running — stop it first."
   }
 }

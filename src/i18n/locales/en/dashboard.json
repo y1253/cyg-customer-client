@@ -224,13 +224,12 @@
     "details": "Details (optional)",
     "send": "Send request",
     "fromTeam": "From our team:",
-    "asked": "Asked {{date}}",
-    "availableSince": "available since {{date}}",
     "status": {
-      "OPEN": "Received",
+      "OPEN": "Submitted",
+      "VIEWED": "Viewed",
       "PLANNED": "Planned",
-      "DONE": "Available now",
-      "DECLINED": "Not planned"
+      "DONE": "Complete",
+      "DECLINED": "Declined"
     },
     "fromLive": "From a live session",
     "live": {
@@ -253,6 +252,49 @@
       "you": "You",
       "agent": "Assistant",
       "action": "Assistant did"
+    },
+    "dates": {
+      "OPEN": "Submitted {{date}}",
+      "VIEWED": "Viewed {{date}}",
+      "PLANNED": "Planned {{date}}",
+      "DONE": "Complete {{date}}",
+      "DECLINED": "Declined {{date}}"
+    },
+    "type": {
+      "BUG": "Bug",
+      "FEATURE": "Feature"
+    },
+    "filter": {
+      "all": "All",
+      "bugs": "Bugs",
+      "features": "Features",
+      "open": "Not complete"
+    },
+    "noMatch": "No requests match.",
+    "screenRecording": "Screen recording",
+    "watch": "Watch recording",
+    "videoProcessing": "Video processing…",
+    "videoFailed": "The video could not be saved.",
+    "report": {
+      "button": "Report a bug or suggest a feature",
+      "bug": "Report a bug",
+      "feature": "Suggest a feature",
+      "mine": "My requests",
+      "mineOpen": "My requests · {{count}} not complete",
+      "bugTitle": "Report a bug",
+      "featureTitle": "Suggest a feature",
+      "intro": "Write it down, or record your screen and explain it out loud — whatever is easier.",
+      "describe": "Describe it",
+      "describeHint": "Write what happened or what you would like.",
+      "record": "Record my screen",
+      "recordHint": "Show us on this page and talk us through it.",
+      "bugWhat": "What went wrong?",
+      "bugWhatPlaceholder": "e.g. Saving a name on the ledger does nothing",
+      "recordTitle": "Title (optional)",
+      "recordTitlePlaceholder": "We write one from what you say if you leave it empty",
+      "recordNote": "We record this tab, your mouse and your voice — no AI is on the line. Press Stop at the top when you are done; it is saved under Building together.",
+      "recordStart": "Share this tab and record",
+      "back": "Back"
     }
   },
   "phoneUpload": {

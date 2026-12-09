@@ -164,6 +164,9 @@
     "stop": "Arrêter",
     "ended": "Séance en direct terminée. Elle est enregistrée dans Construisons ensemble.",
     "agent": "Assistant",
-    "leaveWarning": "Quitter cette page met fin à la séance en direct."
+    "leaveWarning": "Quitter cette page met fin à la séance en direct.",
+    "recordBar": "Enregistrement de votre écran",
+    "recordSaved": "Enregistrement sauvegardé — suivez-le sous Construisons ensemble.",
+    "recordBusy": "Une séance en direct est déjà en cours — arrêtez-la d’abord."
   }
 }

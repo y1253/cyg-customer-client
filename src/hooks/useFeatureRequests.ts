@@ -1,25 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFeatureRequest, fetchFeatureRequests } from '@/api/featureRequests'
+import { createFeatureRequest, fetchFeatureRequests, type FeatureType } from '@/api/featureRequests'
 import { useAuth } from '@/context/AuthContext'
 
-const KEY = ['feature-requests'] as const
+export const FEATURE_REQUESTS_KEY = ['feature-requests'] as const
 
-/** step12e: what the customer asked the AI for that we don't do yet ("My requests"). */
+/**
+ * step12e: what the customer asked for (Building together, the bug button's badge). Polls
+ * while a video is being made, so "Video processing…" turns into "Watch recording".
+ */
 export function useFeatureRequests() {
   const { token } = useAuth()
   return useQuery({
-    queryKey: KEY,
+    queryKey: FEATURE_REQUESTS_KEY,
     queryFn: () => fetchFeatureRequests(token!),
     enabled: !!token,
+    refetchInterval: (q) =>
+      q.state.data?.some((r) => r.video && (r.video.status === 'ACTIVE' || r.video.status === 'PROCESSING'))
+        ? 5000
+        : false,
   })
 }
 
-/** A request typed on the My requests page. */
+/** A request typed on Building together or the bug button. */
 export function useCreateFeatureRequest() {
   const { token } = useAuth()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: { summary: string; request?: string }) => createFeatureRequest(token!, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    mutationFn: (input: { summary: string; request?: string; type?: FeatureType }) =>
+      createFeatureRequest(token!, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
   })
 }

@@ -48,6 +48,7 @@ function elapsed(since: number): string {
  */
 export function LiveOverlay({
   live,
+  recording = false,
   startedAt,
   muted,
   onMute,
@@ -56,6 +57,8 @@ export function LiveOverlay({
   notice,
 }: {
   live: boolean
+  /** 2026-12-09: a screen recording from the bug button — no AI: a red ring, no agent pointer. */
+  recording?: boolean
   startedAt: number | null
   muted: boolean
   onMute: () => void
@@ -90,12 +93,26 @@ export function LiveOverlay({
           {/* The ring: everything inside it is what the assistant sees. */}
           <div
             aria-hidden
-            className="pointer-events-none fixed inset-0 z-[9998] rounded-[10px] border-4 border-[#3BBFB4] shadow-[inset_0_0_24px_rgba(59,191,180,0.55),0_0_0_9999px_rgba(0,0,0,0)] motion-safe:animate-pulse"
+            className={cn(
+              'pointer-events-none fixed inset-0 z-[9998] rounded-[10px] border-4 motion-safe:animate-pulse',
+              recording
+                ? 'border-red-500 shadow-[inset_0_0_24px_rgba(239,68,68,0.45)]'
+                : 'border-[#3BBFB4] shadow-[inset_0_0_24px_rgba(59,191,180,0.55),0_0_0_9999px_rgba(0,0,0,0)]',
+            )}
           />
 
-          <div className="fixed top-2 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0B1C2C] py-1.5 pr-1.5 pl-3.5 text-sm text-white shadow-xl ring-2 ring-[#3BBFB4]">
-            <Radio className="size-4 text-[#47c4bc] motion-safe:animate-pulse" />
-            <span className="hidden font-medium sm:inline">{t('live.bar')}</span>
+          <div
+            className={cn(
+              'fixed top-2 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0B1C2C] py-1.5 pr-1.5 pl-3.5 text-sm text-white shadow-xl ring-2',
+              recording ? 'ring-red-500' : 'ring-[#3BBFB4]',
+            )}
+          >
+            {recording ? (
+              <span className="size-2.5 rounded-full bg-red-500 motion-safe:animate-pulse" />
+            ) : (
+              <Radio className="size-4 text-[#47c4bc] motion-safe:animate-pulse" />
+            )}
+            <span className="hidden font-medium sm:inline">{recording ? t('live.recordBar') : t('live.bar')}</span>
             {startedAt && <span className="tabular-nums text-white/70">{elapsed(startedAt)}</span>}
             <Button
               type="button"
@@ -117,7 +134,7 @@ export function LiveOverlay({
             </Button>
           </div>
 
-          {showHighlight && rect && (
+          {!recording && showHighlight && rect && (
             <div
               aria-hidden
               className={cn(
@@ -130,7 +147,7 @@ export function LiveOverlay({
             />
           )}
 
-          {rect && mark && (
+          {!recording && rect && mark && (
             <div
               aria-hidden
               className="pointer-events-none fixed z-[9999] transition-all duration-500 ease-out"
