@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bug, CheckCircle2, Lightbulb, Loader2, Plus } from 'lucide-react'
+import { Bug, CheckCircle2, Lightbulb, ListOrdered, Loader2, Plus, Users, Video } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { INCOMPLETE, type FeatureRequest, type FeatureStatus, type FeatureType } from '@/api/featureRequests'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
@@ -137,11 +137,18 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
     <li className={cn('rounded-2xl bg-white px-5 py-4 ring-1 ring-black/5', done && 'ring-emerald-200')}>
       <div className="flex flex-wrap items-center gap-2">
         {done && <CheckCircle2 className="size-4 text-emerald-600" />}
-        <Badge variant="outline" className={cn('gap-1', TYPE_CLASS[type])}>
-          {type === 'BUG' ? <Bug className="size-3" /> : <Lightbulb className="size-3" />}
-          {t(`requests.type.${type}`)}
-        </Badge>
-        <p className="font-medium text-[#0B1C2C]">{r.summary}</p>
+        {r.writing ? (
+          <Badge variant="outline" className="gap-1 border-slate-200 bg-slate-50 text-slate-700">
+            <Video className="size-3" />
+            {t('requests.recording')}
+          </Badge>
+        ) : (
+          <Badge variant="outline" className={cn('gap-1', TYPE_CLASS[type])}>
+            {type === 'BUG' ? <Bug className="size-3" /> : <Lightbulb className="size-3" />}
+            {t(`requests.type.${type}`)}
+          </Badge>
+        )}
+        {!r.writing && <p className="font-medium text-[#0B1C2C]">{r.summary}</p>}
         <Badge variant="outline" className={cn('ml-auto', STATUS_CLASS[status])}>
           {statusLabel(status)}
         </Badge>
@@ -153,16 +160,37 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
       ) : (
         <p className="mt-1.5 text-sm whitespace-pre-line text-muted-foreground">“{r.request}”</p>
       )}
+      {!r.writing && (r.queuePosition !== null || r.people > 1) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          {r.queuePosition !== null && (
+            <span
+              title={t('requests.queueHint')}
+              className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 font-medium text-brand"
+            >
+              <ListOrdered className="size-3" />
+              {t('requests.queue', { position: r.queuePosition, total: r.queueTotal })}
+            </span>
+          )}
+          {r.people > 1 && (
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <Users className="size-3" />
+              {t('requests.people', { count: r.people })}
+            </span>
+          )}
+        </div>
+      )}
       {r.staffNote && (
         <p className="mt-2 rounded-lg bg-brand/5 px-3 py-2 text-sm text-[#0B1C2C]">
           <span className="font-medium">{t('requests.fromTeam')} </span>
           {r.staffNote}
         </p>
       )}
-      <p className="mt-2 text-xs text-muted-foreground">
-        {statusDates(r)}
-        {r.book && ` · ${r.book}`}
-      </p>
+      {!r.writing && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {statusDates(r)}
+          {r.book && ` · ${r.book}`}
+        </p>
+      )}
     </li>
   )
 }

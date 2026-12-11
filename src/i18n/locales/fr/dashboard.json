@@ -224,6 +224,12 @@
     "details": "Détails (facultatif)",
     "send": "Envoyer la demande",
     "fromTeam": "De notre équipe :",
+    "queue": "No {{position}} sur {{total}} dans la file",
+    "queueHint": "Les problèmes d’abord, puis les fonctionnalités les plus demandées. Votre place avance à mesure que nous terminons celles qui précèdent.",
+    "people_one": "Vous êtes seul à l’avoir demandé pour l’instant",
+    "people_many": "{{count}} personnes l’ont demandé",
+    "people_other": "{{count}} personnes l’ont demandé",
+    "recording": "Enregistrement d’écran",
     "status": {
       "OPEN": "Envoyée",
       "VIEWED": "Vue",

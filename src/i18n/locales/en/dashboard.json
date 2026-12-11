@@ -224,6 +224,11 @@
     "details": "Details (optional)",
     "send": "Send request",
     "fromTeam": "From our team:",
+    "queue": "Line #{{position}} of {{total}}",
+    "queueHint": "Bugs first, then the most-asked features. Your place moves up as we finish the ones ahead.",
+    "people_one": "Only you asked for this so far",
+    "people_other": "{{count}} people asked for this",
+    "recording": "Screen recording",
     "status": {
       "OPEN": "Submitted",
       "VIEWED": "Viewed",

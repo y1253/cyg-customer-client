@@ -12,7 +12,7 @@ export const INCOMPLETE: readonly FeatureStatus[] = ['OPEN', 'VIEWED', 'PLANNED'
 export type FeatureRequest = {
   id: number
   summary: string
-  /** What they asked, in their own words. */
+  /** What THEY asked, in their own words (a request may be shared with others who asked the same). */
   request: string
   status: FeatureStatus
   type: FeatureType
@@ -29,7 +29,13 @@ export type FeatureRequest = {
   plannedAt: string | null
   declinedAt: string | null
   doneAt: string | null
-  /** The AI is still writing it up (from a screen recording or a live session). */
+  /** step8: how many people asked for it (you included). */
+  people: number
+  /** step8: its place in line (1 = next); null once it is complete or declined. */
+  queuePosition: number | null
+  /** step8: how many requests are in line. */
+  queueTotal: number
+  /** A screen recording the AI is still writing up (no request yet — negative id). */
   writing: boolean
 }
 
