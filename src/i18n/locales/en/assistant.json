@@ -163,6 +163,19 @@
     "leaveWarning": "Leaving this page ends the live session.",
     "recordBar": "Recording your screen",
     "recordSaved": "Thanks — we’re writing up your request. Follow it under Building together.",
-    "recordBusy": "A live session is already running — stop it first."
+    "recordBusy": "A live session is already running — stop it first.",
+    "talkThrough": "Talk through",
+    "voiceWeb": "This computer",
+    "voicePhone": "Phone call",
+    "willCall": "We’ll call {{phone}}.",
+    "changePhone": "Change",
+    "phoneLabel": "Phone number",
+    "phoneSave": "Save",
+    "consentVoicePhone": "We call your phone and you talk with the assistant there — your screen stays shared here.",
+    "chooseTabPhone": "In the window that opens, choose this tab — then answer your phone.",
+    "phoneRinging": "Calling your phone…",
+    "phoneOn": "On the phone",
+    "phoneNoAnswer": "No answer — recording without voice",
+    "noAnswer": "We couldn’t reach you on your phone. Try again, or talk through this computer."
   }
 }

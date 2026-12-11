@@ -274,7 +274,8 @@
       "recordTitlePlaceholder": "Laissé vide, nous en écrivons un à partir de ce que vous dites",
       "recordNote": "Nous enregistrons cet onglet, votre souris et votre voix — aucune IA n’est en ligne. Appuyez sur Arrêter en haut quand vous avez terminé ; nous rédigeons votre demande et elle apparaît sous Construisons ensemble.",
       "recordStart": "Partager cet onglet et enregistrer",
-      "back": "Retour"
+      "back": "Retour",
+      "recordNotePhone": "Nous enregistrons cet onglet et votre souris, et nous appelons votre téléphone : il dit « L’enregistrement a commencé », puis votre voix est enregistrée par l’appel — aucune IA n’est en ligne. Raccrochez ou appuyez sur Arrêter en haut quand vous avez terminé ; nous rédigeons votre demande et elle apparaît sous Construisons ensemble."
     },
     "writing": "Rédaction de votre demande…"
   },

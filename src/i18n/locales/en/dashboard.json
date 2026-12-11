@@ -273,7 +273,8 @@
       "recordTitlePlaceholder": "We write one from what you say if you leave it empty",
       "recordNote": "We record this tab, your mouse and your voice — no AI is on the line. Press Stop at the top when you are done; we write up your request and it appears under Building together.",
       "recordStart": "Share this tab and record",
-      "back": "Back"
+      "back": "Back",
+      "recordNotePhone": "We record this tab and your mouse, and call your phone: it says “Recording started”, then your voice is recorded from the call — no AI is on the line. Hang up or press Stop at the top when you are done; we write up your request and it appears under Building together."
     },
     "writing": "Writing up your request…"
   },

@@ -167,6 +167,19 @@
     "leaveWarning": "Quitter cette page met fin à la séance en direct.",
     "recordBar": "Enregistrement de votre écran",
     "recordSaved": "Merci — nous rédigeons votre demande. Suivez-la sous Construisons ensemble.",
-    "recordBusy": "Une séance en direct est déjà en cours — arrêtez-la d’abord."
+    "recordBusy": "Une séance en direct est déjà en cours — arrêtez-la d’abord.",
+    "talkThrough": "Parler par",
+    "voiceWeb": "Cet ordinateur",
+    "voicePhone": "Appel téléphonique",
+    "willCall": "Nous appellerons le {{phone}}.",
+    "changePhone": "Modifier",
+    "phoneLabel": "Numéro de téléphone",
+    "phoneSave": "Enregistrer",
+    "consentVoicePhone": "Nous appelons votre téléphone et vous parlez à l’assistant au téléphone — votre écran reste partagé ici.",
+    "chooseTabPhone": "Dans la fenêtre qui s’ouvre, choisissez cet onglet — puis répondez à votre téléphone.",
+    "phoneRinging": "Appel de votre téléphone…",
+    "phoneOn": "Au téléphone",
+    "phoneNoAnswer": "Pas de réponse — enregistrement sans voix",
+    "noAnswer": "Nous n’avons pas pu vous joindre au téléphone. Réessayez, ou parlez par cet ordinateur."
   }
 }

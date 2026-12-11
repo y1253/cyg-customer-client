@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import type { FeatureType } from '@/api/featureRequests'
-import { startLiveSession, startRecording as startRecordingApi, stopLiveSession } from '@/api/live'
+import { startLiveSession, startRecording as startRecordingApi, stopLiveSession, type LiveVoice } from '@/api/live'
 import { useAuth } from '@/context/AuthContext'
 import { FEATURE_REQUESTS_KEY } from '@/hooks/useFeatureRequests'
 import i18n from '@/i18n'
@@ -25,8 +25,16 @@ import {
 type Phase = 'idle' | 'starting' | 'live'
 /** agent = live assistance with the AI; record = a screen recording from the bug button (no AI). */
 type Mode = 'agent' | 'record'
+/** 2026-12-11: where a phone call beside the shared screen stands. */
+export type PhoneState = 'ringing' | 'answered' | 'no-answer'
 
-export type RecordingInput = { type: FeatureType; summary?: string; details?: string }
+export type RecordingInput = {
+  type: FeatureType
+  summary?: string
+  details?: string
+  /** 2026-12-11: PHONE = we call them and the phone records their voice. */
+  voice?: LiveVoice
+}
 
 type LiveApi = {
   /** The dashboard's socket is connected (live assistance can start). */
@@ -63,10 +71,12 @@ const RECORD_SLICE_MS = 2000
 type Session = {
   id: number
   mode: Mode
-  /** The call to the agent (none while only recording). */
+  /** 2026-12-11: PHONE = the voice is on a phone call (no mic, no WebRTC here). */
+  voice: LiveVoice
+  /** The call to the agent (none while only recording, or by phone). */
   pc: RTCPeerConnection | null
   screen: MediaStream
-  mic: MediaStream
+  mic: MediaStream | null
   audioCtx: AudioContext
   recorder: MediaRecorder | null
   /** Recording chunks go up in order. */
@@ -89,9 +99,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
  * THIS tab and the microphone. `getDisplayMedia` must be the first await of the click (the
- * browser needs the gesture); a window or a whole screen is refused.
+ * browser needs the gesture); a window or a whole screen is refused. 2026-12-11: by phone
+ * (`withMic: false`) the voice is on the call, so the mic is not asked for.
  */
-async function captureTab(): Promise<{ screen: MediaStream; track: MediaStreamTrack; mic: MediaStream }> {
+async function captureTab(
+  withMic = true,
+): Promise<{ screen: MediaStream; track: MediaStreamTrack; mic: MediaStream | null }> {
   let screen: MediaStream
   try {
     screen = await navigator.mediaDevices.getDisplayMedia({
@@ -111,6 +124,7 @@ async function captureTab(): Promise<{ screen: MediaStream; track: MediaStreamTr
     screen.getTracks().forEach((t) => t.stop())
     throw new Error(i18n.t('assistant:live.notThisTab'))
   }
+  if (!withMic) return { screen, track, mic: null }
   try {
     const mic = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -163,6 +177,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [muted, setMuted] = useState(false)
+  const [voice, setVoice] = useState<LiveVoice>('WEB')
+  const [phoneState, setPhoneState] = useState<PhoneState | null>(null)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [mark, setMark] = useState<AgentMark | null>(null)
   const session = useRef<Session | null>(null)
@@ -187,7 +203,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
 
   /** Ends the session here: flush the recording, close the call, release the tab and mic. */
   const finish = useCallback(
-    async (tellServer: boolean) => {
+    async (tellServer: boolean, reason?: string) => {
       const s = session.current
       if (!s || s.ending) return
       s.ending = true
@@ -208,15 +224,24 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       socket?.send({ type: 'rec-end', sessionId: s.id })
       s.pc?.close()
       s.screen.getTracks().forEach((t) => t.stop())
-      s.mic.getTracks().forEach((t) => t.stop())
+      s.mic?.getTracks().forEach((t) => t.stop())
       void s.audioCtx.close()
       if (s.agentAudio) s.agentAudio.srcObject = null
       session.current = null
       setPhase('idle')
       setStartedAt(null)
       setMark(null)
-      setNotice(i18n.t(s.mode === 'record' ? 'assistant:live.recordSaved' : 'assistant:live.ended'))
-      setTimeout(() => setNotice(null), 6000)
+      setPhoneState(null)
+      setNotice(
+        i18n.t(
+          reason === 'no-answer'
+            ? 'assistant:live.noAnswer'
+            : s.mode === 'record'
+              ? 'assistant:live.recordSaved'
+              : 'assistant:live.ended',
+        ),
+      )
+      setTimeout(() => setNotice(null), reason === 'no-answer' ? 9000 : 6000)
       // A request is filed when it stops: the badge and Building together show it.
       setTimeout(() => void queryClient.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }), 1500)
     },
@@ -327,8 +352,11 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         void run((msg.command as Record<string, unknown>) ?? {}).then((result) =>
           socket.send({ type: 'result', requestId: msg.requestId as string, result }),
         )
+      } else if (msg.type === 'phone') {
+        const state = msg.state as PhoneState
+        if (state === 'ringing' || state === 'answered' || state === 'no-answer') setPhoneState(state)
       } else if (msg.type === 'ended') {
-        void finish(false)
+        void finish(false, typeof msg.reason === 'string' ? msg.reason : undefined)
       }
     })
   }, [socket, run, finish])
@@ -358,7 +386,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [finish])
   useEffect(() => () => void finishRef.current(true), [])
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (by: LiveVoice) => {
     if (!socket || !token || session.current) return
     setError(null)
     if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
@@ -371,34 +399,48 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     }
     setPhase('starting')
     setMode('agent')
+    setVoice(by)
+    const phone = by === 'PHONE'
     let screen: MediaStream | null = null
     let mic: MediaStream | null = null
     let pc: RTCPeerConnection | null = null
     try {
       // Must be the first await of the click (the browser needs the gesture).
-      const captured = await captureTab()
+      const captured = await captureTab(!phone)
       screen = captured.screen
       mic = captured.mic
       const track = captured.track
 
-      // The call: our mic up, the agent's voice down (OpenAI Realtime over WebRTC).
-      pc = new RTCPeerConnection()
-      const agentAudio = new Audio()
-      agentAudio.autoplay = true
-      const remote = new Promise<MediaStream>((resolve) => {
-        pc!.ontrack = (e) => {
-          agentAudio.srcObject = e.streams[0]
-          resolve(e.streams[0])
-        }
-      })
-      pc.addTrack(mic.getAudioTracks()[0], mic)
-      pc.createDataChannel('oai-events')
-      await pc.setLocalDescription(await pc.createOffer())
-      const { sessionId, sdp } = await startLiveSession(token, {
-        sdp: pc.localDescription!.sdp,
-        bookId: scope?.bookId ?? undefined,
-      })
-      await pc.setRemoteDescription({ type: 'answer', sdp })
+      let sessionId: number
+      let agentAudio: HTMLAudioElement | null = null
+      let remote: Promise<MediaStream> | null = null
+      if (phone) {
+        // 2026-12-11: the voice is on a phone call the server places — no WebRTC here.
+        ;({ sessionId } = await startLiveSession(token, { voice: 'PHONE', bookId: scope?.bookId ?? undefined }))
+        setPhoneState('ringing')
+      } else {
+        // The call: our mic up, the agent's voice down (OpenAI Realtime over WebRTC).
+        const peer = new RTCPeerConnection()
+        pc = peer
+        const audio = new Audio()
+        audio.autoplay = true
+        agentAudio = audio
+        remote = new Promise<MediaStream>((resolve) => {
+          peer.ontrack = (e) => {
+            audio.srcObject = e.streams[0]
+            resolve(e.streams[0])
+          }
+        })
+        peer.addTrack(mic!.getAudioTracks()[0], mic!)
+        peer.createDataChannel('oai-events')
+        await peer.setLocalDescription(await peer.createOffer())
+        const answer = await startLiveSession(token, {
+          sdp: peer.localDescription!.sdp,
+          bookId: scope?.bookId ?? undefined,
+        })
+        sessionId = answer.sessionId
+        await peer.setRemoteDescription({ type: 'answer', sdp: answer.sdp ?? '' })
+      }
 
       const video = document.createElement('video')
       video.muted = true
@@ -408,6 +450,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       const s: Session = {
         id: sessionId,
         mode: 'agent',
+        voice: by,
         pc,
         screen,
         mic,
@@ -424,18 +467,26 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }
       session.current = s
 
-      const onState = () => {
-        if (pc!.connectionState === 'connected') socket.send({ type: 'connected', sessionId })
-        if (pc!.connectionState === 'failed') void finish(true)
+      if (pc) {
+        const peer = pc
+        const onState = () => {
+          if (peer.connectionState === 'connected') socket.send({ type: 'connected', sessionId })
+          if (peer.connectionState === 'failed') void finish(true)
+        }
+        peer.addEventListener('connectionstatechange', onState)
       }
-      pc.addEventListener('connectionstatechange', onState)
       // The browser's own "Stop sharing" ends the session.
       track.addEventListener('ended', () => void finish(true))
 
-      // The recording: the tab + the customer's mic + the agent's voice, mixed.
-      void remote.then((agentStream) => {
-        if (!s.ending) startRecorder(s, socket, track, [mic!, agentStream])
-      })
+      // The recording: the tab + the customer's mic + the agent's voice, mixed. By phone the
+      // tab alone — the server adds the call's voices to the video.
+      if (remote) {
+        void remote.then((agentStream) => {
+          if (!s.ending) startRecorder(s, socket, track, [mic!, agentStream])
+        })
+      } else {
+        startRecorder(s, socket, track, [])
+      }
 
       // What the agent sees: a picture and the page's elements when they change.
       s.timers.push(
@@ -476,6 +527,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       pc?.close()
       session.current = null
       setPhase('idle')
+      setPhoneState(null)
       const message = err instanceof Error ? err.message : String(err)
       setError(message)
     }
@@ -491,14 +543,23 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       if (!socket.isReady) return i18n.t('assistant:live.offline')
       setPhase('starting')
       setMode('record')
+      const by: LiveVoice = input.voice ?? 'WEB'
+      setVoice(by)
       let captured: Awaited<ReturnType<typeof captureTab>> | null = null
       try {
         // Must be the first await of the click (the browser needs the gesture).
-        captured = await captureTab()
-        const { sessionId } = await startRecordingApi(token, { ...input, bookId: scope?.bookId ?? undefined })
+        captured = await captureTab(by === 'WEB')
+        const { sessionId } = await startRecordingApi(token, {
+          ...input,
+          voice: by,
+          lang: i18n.language?.startsWith('fr') ? 'fr' : 'en',
+          bookId: scope?.bookId ?? undefined,
+        })
+        if (by === 'PHONE') setPhoneState('ringing')
         const s: Session = {
           id: sessionId,
           mode: 'record',
+          voice: by,
           pc: null,
           screen: captured.screen,
           mic: captured.mic,
@@ -516,16 +577,17 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         session.current = s
         // The browser's own "Stop sharing" ends it too.
         captured.track.addEventListener('ended', () => void finish(true))
-        startRecorder(s, socket, captured.track, [captured.mic])
+        startRecorder(s, socket, captured.track, captured.mic ? [captured.mic] : [])
         setMuted(false)
         setStartedAt(Date.now())
         setPhase('live')
         return null
       } catch (err) {
         captured?.screen.getTracks().forEach((t) => t.stop())
-        captured?.mic.getTracks().forEach((t) => t.stop())
+        captured?.mic?.getTracks().forEach((t) => t.stop())
         session.current = null
         setPhase('idle')
+        setPhoneState(null)
         return err instanceof Error ? err.message : String(err)
       }
     },
@@ -536,7 +598,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const s = session.current
     if (!s) return
     const next = !muted
-    s.mic.getAudioTracks().forEach((t) => (t.enabled = !next))
+    s.mic?.getAudioTracks().forEach((t) => (t.enabled = !next))
     setMuted(next)
   }, [muted])
 
@@ -562,11 +624,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         onOpenChange={setConsent}
         starting={phase === 'starting' && mode === 'agent'}
         error={error}
-        onStart={() => void start()}
+        onStart={(by) => void start(by)}
       />
       <LiveOverlay
         live={phase === 'live'}
         recording={mode === 'record'}
+        phone={voice === 'PHONE' ? (phoneState ?? 'ringing') : null}
         startedAt={startedAt}
         muted={muted}
         onMute={toggleMute}

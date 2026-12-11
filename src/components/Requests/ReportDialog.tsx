@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Bug, Lightbulb, Loader2, MonitorPlay, PencilLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureType } from '@/api/featureRequests'
+import type { LiveVoice } from '@/api/live'
 import { useLive } from '@/components/LiveAssist/LiveContext'
+import { VoiceChoice } from '@/components/LiveAssist/VoiceChoice'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -24,6 +26,7 @@ type Way = 'describe' | 'record'
  * 2026-12-09: report a bug or suggest a feature — from the bug button or Building together.
  * Two ways: DESCRIBE it (a typed request), or RECORD the screen — this tab, the mouse and
  * their voice, no AI (`useLive().startRecording`); the request is filed when it stops.
+ * 2026-12-11: the voice can come from a phone call instead ("Recording started" on the phone).
  */
 export function ReportDialog({
   open,
@@ -53,6 +56,7 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const [summary, setSummary] = useState('')
   const [details, setDetails] = useState('')
   const [recordError, setRecordError] = useState<string | null>(null)
+  const [voice, setVoice] = useState<LiveVoice>('WEB')
   const bug = type === 'BUG'
 
   const send = (e: FormEvent) => {
@@ -65,7 +69,7 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const record = () => {
     setRecordError(null)
     void live
-      .startRecording({ type, summary: summary.trim() || undefined, details: details.trim() || undefined })
+      .startRecording({ type, summary: summary.trim() || undefined, details: details.trim() || undefined, voice })
       .then((error) => (error ? setRecordError(error) : onDone()))
   }
   const starting = live.phase === 'starting' && live.mode === 'record'
@@ -167,8 +171,9 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
                 onChange={(e) => setSummary(e.target.value)}
               />
             </div>
+            <VoiceChoice value={voice} onChange={setVoice} disabled={starting} />
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900 ring-1 ring-red-200">
-              {t('requests.report.recordNote')}
+              {voice === 'PHONE' ? t('requests.report.recordNotePhone') : t('requests.report.recordNote')}
             </p>
             {recordError && (
               <p role="alert" className="text-sm text-destructive">

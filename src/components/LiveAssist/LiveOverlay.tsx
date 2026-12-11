@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckCircle2, Mic, MicOff, MousePointer2, Radio, Square } from 'lucide-react'
+import { CheckCircle2, Mic, MicOff, MousePointer2, Phone, PhoneOff, Radio, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -49,6 +49,7 @@ function elapsed(since: number): string {
 export function LiveOverlay({
   live,
   recording = false,
+  phone = null,
   startedAt,
   muted,
   onMute,
@@ -59,6 +60,8 @@ export function LiveOverlay({
   live: boolean
   /** 2026-12-09: a screen recording from the bug button — no AI: a red ring, no agent pointer. */
   recording?: boolean
+  /** 2026-12-11: the voice is on a phone call — where it stands (null = this computer's mic). */
+  phone?: 'ringing' | 'answered' | 'no-answer' | null
   startedAt: number | null
   muted: boolean
   onMute: () => void
@@ -114,16 +117,36 @@ export function LiveOverlay({
             )}
             <span className="hidden font-medium sm:inline">{recording ? t('live.recordBar') : t('live.bar')}</span>
             {startedAt && <span className="tabular-nums text-white/70">{elapsed(startedAt)}</span>}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={onMute}
-              className="h-7 rounded-full px-2 text-white hover:bg-white/10 hover:text-white"
-              title={muted ? t('live.unmute') : t('live.mute')}
-            >
-              {muted ? <MicOff className="size-4 text-red-300" /> : <Mic className="size-4" />}
-            </Button>
+            {phone ? (
+              <span
+                className={cn(
+                  'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs',
+                  phone === 'no-answer' ? 'bg-amber-400/20 text-amber-200' : 'bg-white/10 text-white/80',
+                )}
+              >
+                {phone === 'no-answer' ? (
+                  <PhoneOff className="size-3.5" />
+                ) : (
+                  <Phone className={cn('size-3.5', phone === 'ringing' && 'motion-safe:animate-pulse')} />
+                )}
+                {phone === 'ringing'
+                  ? t('live.phoneRinging')
+                  : phone === 'answered'
+                    ? t('live.phoneOn')
+                    : t('live.phoneNoAnswer')}
+              </span>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={onMute}
+                className="h-7 rounded-full px-2 text-white hover:bg-white/10 hover:text-white"
+                title={muted ? t('live.unmute') : t('live.mute')}
+              >
+                {muted ? <MicOff className="size-4 text-red-300" /> : <Mic className="size-4" />}
+              </Button>
+            )}
             <Button
               type="button"
               size="sm"
