@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  addRequestFiles,
   createFeatureRequest,
   deleteFeatureRequest,
+  deleteRequestFile,
   fetchFeatureRequests,
   type FeatureType,
 } from '@/api/featureRequests'
@@ -30,8 +32,8 @@ export function useCreateFeatureRequest() {
   const { token } = useAuth()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: { summary: string; request?: string; type?: FeatureType }) =>
-      createFeatureRequest(token!, input),
+    mutationFn: (input: { summary: string; request?: string; type?: FeatureType; files?: File[] }) =>
+      createFeatureRequest(token!, input, input.files),
     onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
   })
 }
@@ -42,6 +44,27 @@ export function useDeleteFeatureRequest() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => deleteFeatureRequest(token!, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
+  })
+}
+
+/** 2026-12-13: more files on one of their requests. */
+export function useAddRequestFiles() {
+  const { token } = useAuth()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ requestId, files }: { requestId: number; files: File[] }) =>
+      addRequestFiles(token!, requestId, files),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
+  })
+}
+
+/** 2026-12-13: remove one of their files. */
+export function useDeleteRequestFile() {
+  const { token } = useAuth()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (fileId: number) => deleteRequestFile(token!, fileId),
     onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
   })
 }

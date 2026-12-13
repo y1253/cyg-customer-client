@@ -24,6 +24,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useDeleteFeatureRequest, useFeatureRequests } from '@/hooks/useFeatureRequests'
 import { cn } from '@/lib/utils'
 import { ReportDialog } from './ReportDialog'
+import { RequestCardFiles } from './RequestFiles'
 import { RequestProgress } from './RequestProgress'
 
 const TYPE_CLASS: Record<FeatureType, string> = {
@@ -46,7 +47,7 @@ const FILTERS: Record<Filter, (r: FeatureRequest) => boolean> = {
  * session. Part 2: ONLY the requests — its type, its text, its status and the team's note;
  * never a conversation (staff have those). 2026-12-12: a progress bar (Submitted → Viewed →
  * Complete), how many people asked, THEIR OWN videos of it, and Delete (the request when only
- * they asked, else only them from it).
+ * they asked, else only them from it). 2026-12-13: their files on each card (open, remove, add more).
  */
 export function RequestsPage() {
   const { t } = useTranslation(['dashboard', 'common'])
@@ -185,6 +186,7 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
           )}
         </div>
       )}
+      {!r.writing && <RequestCardFiles request={r} />}
       {r.staffNote && (
         <p className="mt-2 rounded-lg bg-brand/5 px-3 py-2 text-sm text-[#0B1C2C]">
           <span className="font-medium">{t('requests.fromTeam')} </span>

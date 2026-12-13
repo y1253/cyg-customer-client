@@ -283,6 +283,21 @@
       "shared_many": "{{count}} autres personnes l’ont aussi demandé. Vous en serez retiré et ne recevrez plus de mises à jour — elle reste ouverte pour elles.",
       "shared_other": "{{count}} autres personnes l’ont aussi demandé. Vous en serez retiré et ne recevrez plus de mises à jour — elle reste ouverte pour elles.",
       "leave": "Me retirer"
+    },
+    "files": {
+      "add": "Joindre des fichiers",
+      "hint": "Photos, PDF, Word, Excel et autres documents — jusqu’à 10 fichiers de 25 Mo chacun.",
+      "count_one": "{{count}} fichier",
+      "count_many": "{{count}} fichiers",
+      "count_other": "{{count}} fichiers",
+      "open": "Ouvrir {{name}}",
+      "remove": "Retirer {{name}}",
+      "removeConfirm": "Retirer « {{name}} » de cette demande?",
+      "removeYes": "Retirer",
+      "uploading": "Ajout…",
+      "badType": "« {{name}} » ne peut pas être joint. Joignez une photo, un PDF, un fichier Word, Excel, PowerPoint, CSV ou texte, ou un ZIP.",
+      "tooBig": "« {{name}} » dépasse 25 Mo.",
+      "tooMany": "Une demande peut avoir au plus {{max}} fichiers."
     }
   },
   "phoneUpload": {

@@ -281,6 +281,20 @@
       "shared_one": "{{count}} other person also asked for this. You will be removed from it and stop getting updates — it stays open for them.",
       "shared_other": "{{count}} other people also asked for this. You will be removed from it and stop getting updates — it stays open for them.",
       "leave": "Remove me"
+    },
+    "files": {
+      "add": "Add files",
+      "hint": "Pictures, PDF, Word, Excel and other documents — up to 10 files, 25 MB each.",
+      "count_one": "{{count}} file",
+      "count_other": "{{count}} files",
+      "open": "Open {{name}}",
+      "remove": "Remove {{name}}",
+      "removeConfirm": "Remove “{{name}}” from this request?",
+      "removeYes": "Remove",
+      "uploading": "Adding…",
+      "badType": "“{{name}}” can't be added. Attach a picture, a PDF, a Word, Excel, PowerPoint, CSV or text file, or a ZIP.",
+      "tooBig": "“{{name}}” is larger than 25 MB.",
+      "tooMany": "A request can have up to {{max}} files."
     }
   },
   "phoneUpload": {

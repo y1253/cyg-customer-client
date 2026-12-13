@@ -18,7 +18,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateFeatureRequest } from '@/hooks/useFeatureRequests'
+import { acceptRequestFiles } from '@/lib/request-files'
 import { cn } from '@/lib/utils'
+import { NewRequestFiles } from './RequestFiles'
 
 type Way = 'describe' | 'record'
 
@@ -27,6 +29,7 @@ type Way = 'describe' | 'record'
  * Two ways: DESCRIBE it (a typed request), or RECORD the screen — this tab, the mouse and
  * their voice, no AI (`useLive().startRecording`); the request is filed when it stops.
  * 2026-12-11: the voice can come from a phone call instead ("Recording started" on the phone).
+ * 2026-12-13: a described request can carry files (documents, pictures …), sent with it.
  */
 export function ReportDialog({
   open,
@@ -55,6 +58,7 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const [way, setWay] = useState<Way | null>(null)
   const [summary, setSummary] = useState('')
   const [details, setDetails] = useState('')
+  const [files, setFiles] = useState<File[]>([])
   const [recordError, setRecordError] = useState<string | null>(null)
   const [voice, setVoice] = useState<LiveVoice>('WEB')
   const bug = type === 'BUG'
@@ -62,7 +66,10 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const send = (e: FormEvent) => {
     e.preventDefault()
     if (!summary.trim()) return
-    create.mutate({ summary: summary.trim(), request: details.trim() || undefined, type }, { onSuccess: onDone })
+    create.mutate(
+      { summary: summary.trim(), request: details.trim() || undefined, type, files },
+      { onSuccess: onDone },
+    )
   }
 
   // Straight from the click: the browser only shares a tab inside the user's gesture.
@@ -135,8 +142,16 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
                 maxLength={4000}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
+                onPaste={(e) => {
+                  // A screenshot pasted into the details is attached, not lost.
+                  if (!e.clipboardData.files.length) return
+                  e.preventDefault()
+                  const picked = acceptRequestFiles(Array.from(e.clipboardData.files), files.length).files
+                  if (picked.length) setFiles([...files, ...picked])
+                }}
               />
             </div>
+            <NewRequestFiles files={files} onChange={setFiles} />
             {create.error && (
               <p role="alert" className="text-sm text-destructive">
                 {create.error.message}
