@@ -236,13 +236,6 @@
       "DONE": "Complete",
       "DECLINED": "Declined"
     },
-    "dates": {
-      "OPEN": "Submitted {{date}}",
-      "VIEWED": "Viewed {{date}}",
-      "PLANNED": "Planned {{date}}",
-      "DONE": "Complete {{date}}",
-      "DECLINED": "Declined {{date}}"
-    },
     "type": {
       "BUG": "Bug",
       "FEATURE": "Feature"
@@ -276,7 +269,19 @@
       "back": "Back",
       "recordNotePhone": "We record this tab and your mouse, and call your phone: it says “Recording started”, then your voice is recorded from the call — no AI is on the line. Hang up or press Stop at the top when you are done; we write up your request and it appears under Building together."
     },
-    "writing": "Writing up your request…"
+    "writing": "Writing up your request…",
+    "watch": "Watch my recording",
+    "watchNumbered": "Recording {{n}}",
+    "watchHint": "Your own recording of this request. Only you and our team can see it.",
+    "videoProcessing": "Video processing…",
+    "delete": {
+      "button": "Delete request",
+      "title": "Delete this request?",
+      "only": "Only you asked for this, so the request will be deleted for good.",
+      "shared_one": "{{count}} other person also asked for this. You will be removed from it and stop getting updates — it stays open for them.",
+      "shared_other": "{{count}} other people also asked for this. You will be removed from it and stop getting updates — it stays open for them.",
+      "leave": "Remove me"
+    }
   },
   "phoneUpload": {
     "title": "Send your documents",

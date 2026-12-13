@@ -237,13 +237,6 @@
       "DONE": "Terminée",
       "DECLINED": "Refusée"
     },
-    "dates": {
-      "OPEN": "Envoyée le {{date}}",
-      "VIEWED": "Vue le {{date}}",
-      "PLANNED": "Prévue le {{date}}",
-      "DONE": "Terminée le {{date}}",
-      "DECLINED": "Refusée le {{date}}"
-    },
     "type": {
       "BUG": "Problème",
       "FEATURE": "Fonctionnalité"
@@ -277,7 +270,20 @@
       "back": "Retour",
       "recordNotePhone": "Nous enregistrons cet onglet et votre souris, et nous appelons votre téléphone : il dit « L’enregistrement a commencé », puis votre voix est enregistrée par l’appel — aucune IA n’est en ligne. Raccrochez ou appuyez sur Arrêter en haut quand vous avez terminé ; nous rédigeons votre demande et elle apparaît sous Construisons ensemble."
     },
-    "writing": "Rédaction de votre demande…"
+    "writing": "Rédaction de votre demande…",
+    "watch": "Voir mon enregistrement",
+    "watchNumbered": "Enregistrement {{n}}",
+    "watchHint": "Votre propre enregistrement de cette demande. Seuls vous et notre équipe pouvez le voir.",
+    "videoProcessing": "Vidéo en préparation…",
+    "delete": {
+      "button": "Supprimer la demande",
+      "title": "Supprimer cette demande?",
+      "only": "Vous êtes seul à l’avoir demandé : la demande sera supprimée définitivement.",
+      "shared_one": "{{count}} autre personne l’a aussi demandé. Vous en serez retiré et ne recevrez plus de mises à jour — elle reste ouverte pour elle.",
+      "shared_many": "{{count}} autres personnes l’ont aussi demandé. Vous en serez retiré et ne recevrez plus de mises à jour — elle reste ouverte pour elles.",
+      "shared_other": "{{count}} autres personnes l’ont aussi demandé. Vous en serez retiré et ne recevrez plus de mises à jour — elle reste ouverte pour elles.",
+      "leave": "Me retirer"
+    }
   },
   "phoneUpload": {
     "title": "Envoyez vos documents",

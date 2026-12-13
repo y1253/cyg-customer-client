@@ -37,7 +37,12 @@ export type FeatureRequest = {
   queueTotal: number
   /** A screen recording the AI is still writing up (no request yet — negative id). */
   writing: boolean
+  /** 2026-12-12: THEIR OWN recordings of it (a screen recording / a live session's piece). */
+  videos: RequestVideo[]
 }
+
+/** One of their own video pieces of a request. */
+export type RequestVideo = { id: number; status: 'PROCESSING' | 'DONE' | 'FAILED' }
 
 export async function fetchFeatureRequests(token: string): Promise<FeatureRequest[]> {
   const res = await fetchWithAuth(token, '/api/feature-requests')
@@ -57,4 +62,21 @@ export async function createFeatureRequest(
   })
   if (!res.ok) throw await errorFrom(res)
   return res.json() as Promise<FeatureRequest>
+}
+
+/**
+ * 2026-12-12: delete their request — the request itself when only they asked, else only
+ * them from it (the others keep it).
+ */
+export async function deleteFeatureRequest(token: string, id: number): Promise<{ deleted: 'REQUEST' | 'LINK' }> {
+  const res = await fetchWithAuth(token, `/api/feature-requests/${id}`, { method: 'DELETE' })
+  if (!res.ok) throw await errorFrom(res)
+  return res.json() as Promise<{ deleted: 'REQUEST' | 'LINK' }>
+}
+
+/** A 30-minute URL that plays one of their own videos (a `<video>` sends no auth header). */
+export async function fetchRequestVideoUrl(token: string, videoId: number): Promise<string> {
+  const res = await fetchWithAuth(token, `/api/feature-requests/videos/${videoId}/link`)
+  if (!res.ok) throw await errorFrom(res)
+  return ((await res.json()) as { url: string }).url
 }
