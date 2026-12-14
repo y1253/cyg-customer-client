@@ -224,8 +224,22 @@
     "details": "Détails (facultatif)",
     "send": "Envoyer la demande",
     "fromTeam": "De notre équipe :",
-    "queue": "No {{position}} sur {{total}} dans la file",
-    "queueHint": "Les problèmes d’abord, puis les fonctionnalités les plus demandées. Votre place avance à mesure que nous terminons celles qui précèdent.",
+    "queue": {
+      "before": "Vous êtes ",
+      "after": " dans la file",
+      "next": "Votre demande est la prochaine dans la file",
+      "text": "Nous traitons les demandes dans l’ordre : les problèmes d’abord, puis les fonctionnalités les plus demandées. Votre place avance à mesure que nous terminons celles qui précèdent."
+    },
+    "contact": {
+      "label": "Mises à jour par :",
+      "default": "(par défaut)",
+      "method": {
+        "CALL": "Appel",
+        "SMS": "Texto",
+        "EMAIL": "Courriel"
+      },
+      "whatTextNumber": "À quel numéro devons-nous écrire?"
+    },
     "people_one": "Vous êtes seul à l’avoir demandé pour l’instant",
     "people_many": "{{count}} personnes l’ont demandé",
     "people_other": "{{count}} personnes l’ont demandé",

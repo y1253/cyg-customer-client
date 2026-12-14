@@ -3,6 +3,7 @@ import { Bug, Lightbulb, Loader2, MonitorPlay, PencilLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureType } from '@/api/featureRequests'
 import type { LiveVoice } from '@/api/live'
+import { DictateButton } from '@/components/Assistant/DictateButton'
 import { useLive } from '@/components/LiveAssist/LiveContext'
 import { VoiceChoice } from '@/components/LiveAssist/VoiceChoice'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { useAssistantEnabled } from '@/hooks/useAssistant'
 import { useCreateFeatureRequest } from '@/hooks/useFeatureRequests'
 import { acceptRequestFiles } from '@/lib/request-files'
 import { cn } from '@/lib/utils'
@@ -54,6 +56,7 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const { t } = useTranslation(['dashboard', 'common'])
   const live = useLive()
   const create = useCreateFeatureRequest()
+  const assistantOn = useAssistantEnabled()
   const [type, setType] = useState<FeatureType>(initialType)
   const [way, setWay] = useState<Way | null>(null)
   const [summary, setSummary] = useState('')
@@ -150,6 +153,15 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
                   if (picked.length) setFiles([...files, ...picked])
                 }}
               />
+              {/* Say it instead of typing it — the words land in the details (needs the AI on). */}
+              {assistantOn && (
+                <DictateButton
+                  disabled={create.isPending}
+                  onText={(text) =>
+                    setDetails((c) => (c.trim() ? `${c.trim()} ${text}` : text).slice(0, 4000))
+                  }
+                />
+              )}
             </div>
             <NewRequestFiles files={files} onChange={setFiles} />
             {create.error && (

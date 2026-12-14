@@ -5,7 +5,9 @@ import {
   deleteFeatureRequest,
   deleteRequestFile,
   fetchFeatureRequests,
+  setRequestContact,
   type FeatureType,
+  type RequestContactMethod,
 } from '@/api/featureRequests'
 import { useAuth } from '@/context/AuthContext'
 
@@ -65,6 +67,17 @@ export function useDeleteRequestFile() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (fileId: number) => deleteRequestFile(token!, fileId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
+  })
+}
+
+/** 2026-12-13: how they hear about one request's status (null = their account's choice). */
+export function useSetRequestContact() {
+  const { token } = useAuth()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, method }: { id: number; method: RequestContactMethod | null }) =>
+      setRequestContact(token!, id, method),
     onSuccess: () => qc.invalidateQueries({ queryKey: FEATURE_REQUESTS_KEY }),
   })
 }

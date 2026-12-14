@@ -5,6 +5,10 @@ export type FeatureStatus = 'OPEN' | 'VIEWED' | 'PLANNED' | 'DONE' | 'DECLINED'
 /** 2026-12-09: a bug report or a feature request. */
 export type FeatureType = 'BUG' | 'FEATURE'
 
+/** 2026-12-13: how a request's status updates reach them. */
+export type RequestContactMethod = 'CALL' | 'SMS' | 'EMAIL'
+export const REQUEST_CONTACT_METHODS: readonly RequestContactMethod[] = ['CALL', 'SMS', 'EMAIL']
+
 /** Not finished yet — the bug button's badge counts these. */
 export const INCOMPLETE: readonly FeatureStatus[] = ['OPEN', 'VIEWED', 'PLANNED']
 
@@ -31,10 +35,12 @@ export type FeatureRequest = {
   doneAt: string | null
   /** step8: how many people asked for it (you included). */
   people: number
-  /** step8: its place in line (1 = next); null once it is complete or declined. */
+  /** step8: its place in line (1 = next); null once it is complete or declined. Never how many are in line. */
   queuePosition: number | null
-  /** step8: how many requests are in line. */
-  queueTotal: number
+  /** 2026-12-13: how THEY chose to hear about it; null = their account's choice. */
+  contactMethod: RequestContactMethod | null
+  /** 2026-12-13: what their account's choice is now (what null means). */
+  defaultContact: RequestContactMethod
   /** A screen recording the AI is still writing up (no request yet — negative id). */
   writing: boolean
   /** 2026-12-12: THEIR OWN recordings of it (a screen recording / a live session's piece). */
@@ -82,6 +88,21 @@ export async function deleteFeatureRequest(token: string, id: number): Promise<{
   const res = await fetchWithAuth(token, `/api/feature-requests/${id}`, { method: 'DELETE' })
   if (!res.ok) throw await errorFrom(res)
   return res.json() as Promise<{ deleted: 'REQUEST' | 'LINK' }>
+}
+
+/** 2026-12-13: how they hear about this request's status — null = back to their account's choice. */
+export async function setRequestContact(
+  token: string,
+  id: number,
+  method: RequestContactMethod | null,
+): Promise<FeatureRequest> {
+  const res = await fetchWithAuth(token, `/api/feature-requests/${id}/contact`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ method }),
+  })
+  if (!res.ok) throw await errorFrom(res)
+  return res.json() as Promise<FeatureRequest>
 }
 
 /** A 30-minute URL that plays one of their own videos (a `<video>` sends no auth header). */

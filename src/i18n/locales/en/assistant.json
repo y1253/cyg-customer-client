@@ -56,7 +56,8 @@
     "whatNumber": "What number should we call?",
     "savedNote": "It is saved on your account, so next time we just call.",
     "phonePlaceholder": "514 555 1234",
-    "callMe": "Call me"
+    "callMe": "Call me",
+    "savedOnAccount": "It is saved on your account."
   },
   "chat": {
     "openFile": "Open the file",

@@ -24,6 +24,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useDeleteFeatureRequest, useFeatureRequests } from '@/hooks/useFeatureRequests'
 import { cn } from '@/lib/utils'
 import { ReportDialog } from './ReportDialog'
+import { RequestContactSelect } from './RequestContactSelect'
 import { RequestCardFiles } from './RequestFiles'
 import { RequestProgress } from './RequestProgress'
 
@@ -47,7 +48,8 @@ const FILTERS: Record<Filter, (r: FeatureRequest) => boolean> = {
  * session. Part 2: ONLY the requests — its type, its text, its status and the team's note;
  * never a conversation (staff have those). 2026-12-12: a progress bar (Submitted → Viewed →
  * Complete), how many people asked, THEIR OWN videos of it, and Delete (the request when only
- * they asked, else only them from it). 2026-12-13: their files on each card (open, remove, add more).
+ * they asked, else only them from it). 2026-12-13: their files on each card (open, remove, add more);
+ * their place in line, never how many are in it; how they hear about each request (call / text / email).
  */
 export function RequestsPage() {
   const { t } = useTranslation(['dashboard', 'common'])
@@ -161,22 +163,15 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
         <p className="mt-1.5 text-sm whitespace-pre-line text-muted-foreground">“{r.request}”</p>
       )}
       {!r.writing && <RequestProgress request={r} />}
+      {!r.writing && r.queuePosition !== null && <QueuePlace position={r.queuePosition} />}
       {!r.writing && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          {r.queuePosition !== null && (
-            <span
-              title={t('requests.queueHint')}
-              className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 font-medium text-brand"
-            >
-              <ListOrdered className="size-3" />
-              {t('requests.queue', { position: r.queuePosition, total: r.queueTotal })}
-            </span>
-          )}
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             <Users className="size-3" />
             {t('requests.people', { count: r.people })}
           </span>
           {r.book && <span className="text-muted-foreground">· {r.book}</span>}
+          {r.status !== 'DONE' && r.status !== 'DECLINED' && <RequestContactSelect request={r} />}
           {videos.length > 0 && (
             <span className="ml-auto flex flex-wrap gap-1.5">
               {videos.map((v, i) => (
@@ -195,6 +190,35 @@ function RequestCard({ request: r }: { request: FeatureRequest }) {
       )}
       <DeleteDialog request={r} open={deleting} onOpenChange={setDeleting} />
     </li>
+  )
+}
+
+/**
+ * 2026-12-13: "You're #3 in line" — their own place only (never how many are in line), with
+ * how the line moves said in words, not hidden in a tooltip.
+ */
+function QueuePlace({ position }: { position: number }) {
+  const { t } = useTranslation('dashboard')
+  return (
+    <div className="mt-3 flex items-start gap-3 rounded-xl bg-brand/5 px-3.5 py-3 ring-1 ring-brand/15">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <ListOrdered className="size-4" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-[#0B1C2C]">
+          {position === 1 ? (
+            t('requests.queue.next')
+          ) : (
+            <>
+              {t('requests.queue.before')}
+              <span className="text-brand tabular-nums">#{position}</span>
+              {t('requests.queue.after')}
+            </>
+          )}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t('requests.queue.text')}</p>
+      </div>
+    </div>
   )
 }
 

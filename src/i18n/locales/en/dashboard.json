@@ -224,8 +224,22 @@
     "details": "Details (optional)",
     "send": "Send request",
     "fromTeam": "From our team:",
-    "queue": "Line #{{position}} of {{total}}",
-    "queueHint": "Bugs first, then the most-asked features. Your place moves up as we finish the ones ahead.",
+    "queue": {
+      "before": "You’re ",
+      "after": " in line",
+      "next": "You’re next in line",
+      "text": "We work on requests in order — bugs first, then the most-asked features. Your place moves up as we finish the ones ahead."
+    },
+    "contact": {
+      "label": "Updates by:",
+      "default": "(default)",
+      "method": {
+        "CALL": "Phone call",
+        "SMS": "Text message",
+        "EMAIL": "Email"
+      },
+      "whatTextNumber": "What number should we text?"
+    },
     "people_one": "Only you asked for this so far",
     "people_other": "{{count}} people asked for this",
     "recording": "Screen recording",

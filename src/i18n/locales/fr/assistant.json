@@ -56,7 +56,8 @@
     "whatNumber": "À quel numéro devons-nous appeler ?",
     "savedNote": "Il est enregistré dans votre compte; la prochaine fois, nous appellerons directement.",
     "phonePlaceholder": "514 555-1234",
-    "callMe": "Appelez-moi"
+    "callMe": "Appelez-moi",
+    "savedOnAccount": "Il est enregistré dans votre compte."
   },
   "chat": {
     "openFile": "Ouvrir le fichier",
