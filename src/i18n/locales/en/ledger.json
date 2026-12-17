@@ -463,5 +463,37 @@
     "nothing": "Nothing to read again right now.",
     "starting": "Starting…",
     "confirm": "Read all again"
+  },
+  "accrual": {
+    "add": "Add accrual",
+    "addTitle": "Record an invoice, estimate, bill or purchase order — money owed that has not gone through the bank yet",
+    "newTitle": "Add an accrual",
+    "editTitle": "Edit the accrual",
+    "text": "It goes in the ledger against the other party's receivable or payable instead of a bank account. When the money arrives, put the bank transaction in that receivable / payable category.",
+    "money_in": "Money coming in",
+    "money_out": "Money going out",
+    "types": {
+      "INVOICE": "Invoice",
+      "ESTIMATE": "Estimate",
+      "BILL": "Bill",
+      "PURCHASE_ORDER": "Purchase order"
+    },
+    "recordOnly": "An estimate or a purchase order is kept on record only: it does not change your balance sheet or any total.",
+    "partyIn": "Customer",
+    "partyOut": "Vendor",
+    "partyPlaceholder": "Who is it for?",
+    "account": "Posted to {{account}}",
+    "date": "Date",
+    "dueDate": "Due date (optional)",
+    "amount": "Amount",
+    "category": "Category",
+    "docNumber": "Number (optional)",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "e.g. Website redesign",
+    "needAll": "Fill in who it is for, the date, an amount above 0 and a category.",
+    "editAction": "Edit accrual",
+    "deleteAction": "Delete accrual",
+    "deleteConfirm": "Delete this accrual and its splits? Click again to delete.",
+    "due": "due {{date}}"
   }
 }

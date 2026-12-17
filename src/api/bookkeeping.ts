@@ -194,6 +194,33 @@ export type LedgerTransaction = {
   homeAmount?: number
   /** On a transaction row: its receipts, cheques and voice notes. */
   attachments?: Array<{ id: number; kind: AttachmentKind; filename: string }>
+  /**
+   * step8 (2026-12-17): an accrual added by hand (and each split of it). ESTIMATE / PURCHASE_ORDER are on
+   * record only — both sides are the receivable / payable and no total counts them.
+   */
+  accrual?: { type: AccrualType; docNumber?: string; dueDate?: string }
+}
+
+/** step8 (2026-12-17): what an accrual is. INVOICE / ESTIMATE = receivable (+), BILL / PURCHASE_ORDER = payable (−). */
+export type AccrualType = 'INVOICE' | 'ESTIMATE' | 'BILL' | 'PURCHASE_ORDER'
+
+export const isRecordOnly = (t: AccrualType | null | undefined): boolean => t === 'ESTIMATE' || t === 'PURCHASE_ORDER'
+
+/** The synthetic statements that hold accruals (one per "<party> - Receivable|Payable" and month). */
+export const ACCRUAL_SOURCE = 'ACCRUAL'
+
+export type AccrualInput = {
+  type: AccrualType
+  party: string
+  /** YYYY-MM-DD */
+  date: string
+  /** Positive; the type decides the sign. */
+  amount: number
+  category: string
+  description?: string
+  docNumber?: string
+  /** YYYY-MM-DD, '' clears it. */
+  dueDate?: string
 }
 
 export type AttachmentKind =
@@ -331,7 +358,8 @@ export const hasProblem = (s: Statement): boolean => unreadable(s) || !!s.proble
  */
 export function rereadable(s: Pick<Statement, 'status' | 'source' | 'problem'>): boolean {
   // step11 part 8: a month brought in from QuickBooks has no file to read either.
-  if (s.source === 'PLAID' || s.source === 'QUICKBOOKS') return false
+  // step8 (2026-12-17): nor an accrual month.
+  if (s.source === 'PLAID' || s.source === 'QUICKBOOKS' || s.source === ACCRUAL_SOURCE) return false
   if (s.status === 'FAILED' || s.status === 'NEEDS_REVIEW') return true
   return s.status === 'DONE' && !!s.problem && s.problem.kind !== 'MISSING'
 }
@@ -1172,6 +1200,25 @@ export async function applySplitRule(
 
 export async function editSplit(auth: BookAuth, id: number, values: SplitEdit): Promise<void> {
   const res = await bookFetch(auth, `/api/bookkeeping/transactions/${id}/split`, json('PATCH', values))
+  if (!res.ok) throw await errorFrom(res)
+}
+
+/** step8 (2026-12-17): an invoice / estimate / bill / purchase order added by hand. */
+export async function createAccrual(auth: BookAuth, values: AccrualInput): Promise<{ id: number }> {
+  const res = await bookFetch(auth, '/api/bookkeeping/accruals', json('POST', values))
+  if (!res.ok) throw await errorFrom(res)
+  return res.json()
+}
+
+/** Its type never changes. */
+export async function editAccrual(auth: BookAuth, id: number, values: Partial<Omit<AccrualInput, 'type'>>): Promise<void> {
+  const res = await bookFetch(auth, `/api/bookkeeping/accruals/${id}`, json('PATCH', values))
+  if (!res.ok) throw await errorFrom(res)
+}
+
+/** Deletes it with its splits. */
+export async function deleteAccrual(auth: BookAuth, id: number): Promise<void> {
+  const res = await bookFetch(auth, `/api/bookkeeping/accruals/${id}`, { method: 'DELETE' })
   if (!res.ok) throw await errorFrom(res)
 }
 

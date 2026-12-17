@@ -6,6 +6,7 @@ import {
   ChevronsUpDown,
   Columns3,
   CornerDownRight,
+  FilePlus2,
   Folder,
   RotateCcw,
   Paperclip,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
+  isRecordOnly,
   openOriginal,
   type LedgerPageRow,
   type LedgerQuery,
@@ -50,6 +52,7 @@ import { ColumnHeader } from './ColumnHeader'
 import { CustomCell } from './CustomCell'
 import { CustomColumnsDialog, type ColumnsDialogStart } from './CustomColumnsDialog'
 import { NameRuleDialog } from './NameRuleDialog'
+import { AccrualDialog } from './AccrualDialog'
 import {
   DeleteSplitButton,
   DescriptionCell,
@@ -185,6 +188,13 @@ export function LedgerTable({
   // The transactions whose split rows are folded away.
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
   const [editing, setEditing] = useState<LedgerTransaction | null>(null)
+  // step8 (2026-12-17): "Add accrual" (null = a new one) and the accrual being edited.
+  const [accrualOpen, setAccrualOpen] = useState(false)
+  const [accrual, setAccrual] = useState<LedgerPageRow | null>(null)
+  const openAccrual = (row: LedgerPageRow | null) => {
+    setAccrual(row)
+    setAccrualOpen(true)
+  }
   // step2 (2026-11-15): Split adds a $0.00 split in place; its amount field takes the focus.
   const duplicate = useDuplicateSplit()
   const [newSplitId, setNewSplitId] = useState<number | null>(null)
@@ -466,6 +476,15 @@ export function LedgerTable({
           </div>
         )}
         <div className="flex shrink-0 flex-wrap gap-2 sm:ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openAccrual(null)}
+            className="h-9 gap-1.5"
+            title={tr('accrual.addTitle')}
+          >
+            <FilePlus2 className="size-4" /> {tr('accrual.add')}
+          </Button>
           {layout.customized && (
             <Button
               variant="ghost"
@@ -663,6 +682,24 @@ export function LedgerTable({
                         </button>
                       )}
                     </span>
+                    {t.accrual && !t.kind && (
+                      <button
+                        type="button"
+                        onClick={() => openAccrual(t)}
+                        title={tr('accrual.editAction')}
+                        className="mt-0.5 flex max-w-full flex-wrap items-center gap-1 text-left"
+                      >
+                        <Badge variant="outline" className="border-brand/40 text-[11px] text-brand hover:bg-brand/10">
+                          {tr(`accrual.types.${t.accrual.type}`)}
+                          {t.accrual.docNumber && ` #${t.accrual.docNumber}`}
+                        </Badge>
+                        {t.accrual.dueDate && (
+                          <span className="text-[11px] font-normal text-muted-foreground">
+                            {tr('accrual.due', { date: t.accrual.dueDate })}
+                          </span>
+                        )}
+                      </button>
+                    )}
                     {t.subName && !t.kind && (
                       <span className="block truncate text-[11px] font-normal text-muted-foreground" title={tr('table.countedUnder')}>
                         {tr('table.under', { name: t.name })}
@@ -742,7 +779,13 @@ export function LedgerTable({
               return (
                 <TableRow
                   key={t.key}
-                  className={cn('group', (t.kind === 'opening' || t.kind === 'fx') && 'bg-muted/40', joined && 'border-b-0')}
+                  className={cn(
+                    'group',
+                    (t.kind === 'opening' || t.kind === 'fx') && 'bg-muted/40',
+                    // step8 (2026-12-17): an estimate / purchase order counts in no total.
+                    isRecordOnly(t.accrual?.type) && 'opacity-70',
+                    joined && 'border-b-0',
+                  )}
                 >
                   {layout.order.map((id) => {
                     if (!isCustom(id)) return cells[id]
@@ -831,6 +874,7 @@ export function LedgerTable({
         onOpenChange={(o) => !o && setEditing(null)}
       />
       <TransactionAttachmentsDialog transaction={attaching} onOpenChange={(o) => !o && setAttaching(null)} />
+      <AccrualDialog open={accrualOpen} accrual={accrual} onOpenChange={setAccrualOpen} />
       <CustomColumnsDialog
         key={columnsKey}
         open={columnsOpen}

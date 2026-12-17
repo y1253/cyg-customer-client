@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { FileSpreadsheet, FileText, Loader2 } from 'lucide-react'
-import { UNCLARIFIED_NAME, hasProblem, type ExportFormat, type Period, type Reports } from '@/api/bookkeeping'
+import { ACCRUAL_SOURCE, UNCLARIFIED_NAME, hasProblem, type ExportFormat, type Period, type Reports } from '@/api/bookkeeping'
 import { openFloatingChat } from '@/components/Assistant/FloatingChat'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -108,7 +108,10 @@ export function BookkeepingPage({
     scrollToStart()
   }
 
-  const list = statements.data ?? []
+  // step8 (2026-12-17): accrual months are not uploaded statements — the ledger, its dialog and the Names
+  // tab still get them (their account folders), the Statements tab does not.
+  const all = statements.data ?? []
+  const list = all.filter((s) => s.source !== ACCRUAL_SOURCE)
   const done = list.filter((s) => s.status === 'DONE')
   const rowCount = done.reduce((n, s) => n + s.transactionCount, 0)
   const busy = list.some((s) => s.status === 'PENDING' || s.status === 'PROCESSING')
@@ -309,7 +312,7 @@ export function BookkeepingPage({
           {/* Keyed: its statement filter is read when it mounts. */}
           <LedgerTable
             key={ledgerTabStatement ?? 'all'}
-            statements={list}
+            statements={all}
             enabled={tab === 'ledger'}
             statementId={ledgerTabStatement}
           />
@@ -345,7 +348,7 @@ export function BookkeepingPage({
               openLedger({ name, description, subName: sub ? { id: sub.id, name: sub.name } : undefined })
             }
             onOpenSubName={(name, subName) => openLedger({ name, subName })}
-            statements={list}
+            statements={all}
             onViewTransaction={openTransaction}
             onOpenStatement={openStatement}
           />
@@ -361,7 +364,7 @@ export function BookkeepingPage({
       <LedgerDialog
         open={ledgerOpen}
         onOpenChange={setLedgerOpen}
-        statements={list}
+        statements={all}
         account={ledgerAccount}
         onAccountChange={setLedgerAccount}
         focusId={ledgerFocus}

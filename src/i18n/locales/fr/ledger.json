@@ -490,5 +490,37 @@
     "nothing": "Rien à relire pour l’instant.",
     "starting": "Démarrage…",
     "confirm": "Tout relire"
+  },
+  "accrual": {
+    "add": "Ajouter une régularisation",
+    "addTitle": "Enregistrer une facture, une soumission, une facture fournisseur ou un bon de commande — de l'argent dû qui n'est pas encore passé par la banque",
+    "newTitle": "Ajouter une régularisation",
+    "editTitle": "Modifier la régularisation",
+    "text": "Elle est inscrite au grand livre contre le compte client ou fournisseur de l'autre partie au lieu d'un compte bancaire. Quand l'argent arrive, classez l'opération bancaire dans ce compte client / fournisseur.",
+    "money_in": "Argent à recevoir",
+    "money_out": "Argent à payer",
+    "types": {
+      "INVOICE": "Facture",
+      "ESTIMATE": "Soumission",
+      "BILL": "Facture fournisseur",
+      "PURCHASE_ORDER": "Bon de commande"
+    },
+    "recordOnly": "Une soumission ou un bon de commande est seulement conservé pour mémoire : il ne change ni votre bilan ni aucun total.",
+    "partyIn": "Client",
+    "partyOut": "Fournisseur",
+    "partyPlaceholder": "Pour qui ?",
+    "account": "Inscrit dans {{account}}",
+    "date": "Date",
+    "dueDate": "Date d'échéance (facultatif)",
+    "amount": "Montant",
+    "category": "Catégorie",
+    "docNumber": "Numéro (facultatif)",
+    "description": "Description (facultatif)",
+    "descriptionPlaceholder": "p. ex. Refonte du site Web",
+    "needAll": "Indiquez pour qui, la date, un montant supérieur à 0 et une catégorie.",
+    "editAction": "Modifier la régularisation",
+    "deleteAction": "Supprimer la régularisation",
+    "deleteConfirm": "Supprimer cette régularisation et ses ventilations ? Cliquez de nouveau pour supprimer.",
+    "due": "échéance {{date}}"
   }
 }
