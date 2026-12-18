@@ -36,6 +36,7 @@ import {
   type SubName,
   type MergeEnd,
   type NamesPage,
+  UNCLARIFIED_NAME,
 } from '@/api/bookkeeping'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -843,6 +844,7 @@ export function Names({
             <div className="border-t px-3 py-2">
               <UnclarifiedTable
                 rows={shownUnrecognized}
+                onOpen={onOpenDescription && ((u) => onOpenDescription(UNCLARIFIED_NAME, u.sampleDescription))}
                 actions={(u) => (
                   <>
                     <Button variant="outline" size="xs" onClick={() => setRuleTarget({ kind: 'unrecognized', view: u })}>
@@ -1580,7 +1582,9 @@ function NameRow({
       </div>
       )}
       </div>
-      {open && unrecognized && <UnrecognizedRows query={query} matched={matched} onAssign={onAssign} />}
+      {open && unrecognized && (
+        <UnrecognizedRows query={query} matched={matched} onAssign={onAssign} onOpenDescription={onOpenDescription} />
+      )}
       {open && !unrecognized && !wrapper && (
         <ul className="mt-2 ml-13 flex flex-col gap-1 rounded-lg bg-muted/40 p-2">
           {(n.followsContains ?? []).map((c) => (
@@ -1871,10 +1875,13 @@ function UnrecognizedRows({
   query,
   matched,
   onAssign,
+  onOpenDescription,
 }: {
   query: string
   matched: (d: { key?: string; description: string }) => boolean
   onAssign: (u: UnrecognizedName) => void
+  /** 2026-12-17 (request #5): a description clicked — its nameless rows in the ledger. */
+  onOpenDescription?: (description: string) => void
 }) {
   const { t } = useTranslation(['names', 'common'])
   const list = useUnrecognized(query)
@@ -1886,6 +1893,7 @@ function UnrecognizedRows({
         <UnclarifiedTable
           rows={list.data ?? []}
           highlighted={(u) => matched({ key: u.key, description: u.sampleDescription })}
+          onOpen={onOpenDescription && ((u) => onOpenDescription(u.sampleDescription))}
           actions={(u) => (
             <Button variant="outline" size="xs" onClick={() => onAssign(u)}>
               {t('assign')}
