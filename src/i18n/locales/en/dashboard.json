@@ -262,6 +262,7 @@
     },
     "noMatch": "No requests match.",
     "report": {
+      "dictating": "Finishing dictation…",
       "button": "Report a bug or suggest a feature",
       "bug": "Report a bug",
       "feature": "Suggest a feature",

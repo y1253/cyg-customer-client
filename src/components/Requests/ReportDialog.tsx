@@ -64,11 +64,13 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
   const [files, setFiles] = useState<File[]>([])
   const [recordError, setRecordError] = useState<string | null>(null)
   const [voice, setVoice] = useState<LiveVoice>('WEB')
+  const [dictating, setDictating] = useState(false)
   const bug = type === 'BUG'
 
   const send = (e: FormEvent) => {
     e.preventDefault()
-    if (!summary.trim()) return
+    // A dictation still being written up would land after the dialog closed — wait for it.
+    if (!summary.trim() || dictating) return
     create.mutate(
       { summary: summary.trim(), request: details.trim() || undefined, type, files },
       { onSuccess: onDone },
@@ -135,6 +137,14 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
                 placeholder={bug ? t('requests.report.bugWhatPlaceholder') : t('requests.whatPlaceholder')}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
+                // 2026-12-18 (request #8): Enter here used to SEND the request (a one-line field in
+                // a form), with the details still empty — voice typing's "new line" and a phone's
+                // Go key do the same. It moves on to the details; only the Send button sends.
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+                  e.preventDefault()
+                  document.getElementById('report-details')?.focus()
+                }}
               />
             </div>
             <div className="grid gap-1.5">
@@ -157,6 +167,7 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
               {assistantOn && (
                 <DictateButton
                   disabled={create.isPending}
+                  onBusyChange={setDictating}
                   onText={(text) =>
                     setDetails((c) => (c.trim() ? `${c.trim()} ${text}` : text).slice(0, 4000))
                   }
@@ -176,11 +187,11 @@ function ReportForm({ initialType, onDone }: { initialType: FeatureType; onDone:
             </Button>
             <Button
               type="submit"
-              disabled={create.isPending || !summary.trim()}
+              disabled={create.isPending || dictating || !summary.trim()}
               className="bg-brand text-white hover:bg-brand/85"
             >
-              {create.isPending && <Loader2 className="size-4 animate-spin" />}
-              {t('requests.send')}
+              {(create.isPending || dictating) && <Loader2 className="size-4 animate-spin" />}
+              {dictating ? t('requests.report.dictating') : t('requests.send')}
             </Button>
           </DialogFooter>
         </form>

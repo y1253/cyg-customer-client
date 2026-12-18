@@ -30,9 +30,12 @@ export function DictateButton({
   onText,
   disabled,
   autoStart = false,
+  onBusyChange,
 }: {
   onText: (text: string) => void
   disabled?: boolean
+  /** 2026-12-18: told when recording / transcribing starts and ends (the bug dialog holds Send meanwhile). */
+  onBusyChange?: (busy: boolean) => void
   /** step2 (2026-11-09): start recording as soon as it shows (the chat bubble's "Dictate"). */
   autoStart?: boolean
 }) {
@@ -64,6 +67,11 @@ export function DictateButton({
   }
 
   useEffect(() => release, [])
+
+  const busy = phase !== 'idle'
+  useEffect(() => {
+    onBusyChange?.(busy)
+  }, [busy, onBusyChange])
 
   // Once only (StrictMode mounts twice in dev; a second start would open the mic twice).
   const autoStarted = useRef(false)

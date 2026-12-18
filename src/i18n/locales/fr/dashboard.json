@@ -263,6 +263,7 @@
     },
     "noMatch": "Aucune demande ne correspond.",
     "report": {
+      "dictating": "Fin de la dictée…",
       "button": "Signaler un problème ou suggérer une fonctionnalité",
       "bug": "Signaler un problème",
       "feature": "Suggérer une fonctionnalité",
