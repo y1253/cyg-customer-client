@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCcw, Trash2 } from 'lucide-react'
-import { type LedgerTransaction, type SplitEdit } from '@/api/bookkeeping'
+import { type LedgerPageRow, type LedgerTransaction, type SplitEdit } from '@/api/bookkeeping'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useCreateAccount } from '@/hooks/useCreateAccount'
 import { useNames } from '@/hooks/useNames'
 import { useDeleteSplit, useEditSplit, useSetMemo, useSetProduct } from '@/hooks/useSplits'
+import { useEditAccrual } from '@/hooks/useAccruals'
 import { useEditTransaction } from '@/hooks/useEditTransaction'
 import { categoryChoice, choiceReady, NEW_CATEGORY, resolveChoice } from '@/lib/categoryChoice'
 import { cn } from '@/lib/utils'
@@ -68,7 +69,7 @@ export function SplitAmountCell({ t, autoFocus }: { t: LedgerTransaction; autoFo
   return (
     <span className="flex flex-col items-end">
       <span className="flex items-center gap-1">
-        <span className={cn('text-xs', t.amount < 0 ? 'text-red-600' : 'text-emerald-700')}>{t.amount < 0 ? '−' : '+'}</span>
+        <Sign out={moneyOut(t)} />
         <Input
           value={text}
           inputMode="decimal"
@@ -86,6 +87,85 @@ export function SplitAmountCell({ t, autoFocus }: { t: LedgerTransaction; autoFo
           className="h-7 w-24 px-1.5 text-right text-sm tabular-nums"
         />
       </span>
+      <CellError error={edit.error} />
+    </span>
+  )
+}
+
+/** Money out: by an accrual's type (a $0.00 bill is still money out), else by the sign. */
+const moneyOut = (t: LedgerTransaction) =>
+  t.accrual ? t.accrual.type === 'BILL' || t.accrual.type === 'PURCHASE_ORDER' : t.amount < 0
+
+function Sign({ out }: { out: boolean }) {
+  return <span className={cn('text-xs', out ? 'text-red-600' : 'text-emerald-700')}>{out ? '−' : '+'}</span>
+}
+
+/**
+ * step8 (2026-12-18, request #28): an accrual's own total, typed on its ledger row — it is not
+ * tied to a bank statement, so it can change any time. Its lines may not add up to more than it.
+ */
+export function AccrualAmountCell({ t }: { t: LedgerPageRow }) {
+  const { t: tr } = useTranslation(['ledger', 'common'])
+  const edit = useEditAccrual()
+  const saved = Math.abs(t.fullAmount ?? t.amount).toFixed(2)
+  const [text, setText] = useState(saved)
+  const [shown, setShown] = useState(saved)
+  if (saved !== shown) {
+    setShown(saved)
+    setText(saved)
+  }
+  const commit = () => {
+    const value = Number(text.replace(',', '.'))
+    if (!Number.isFinite(value) || value < 0) {
+      setText(saved)
+      return
+    }
+    if (value.toFixed(2) === saved) return
+    edit.mutate({ id: t.id, values: { amount: Math.round(value * 100) / 100 } }, { onError: () => setText(saved) })
+  }
+  return (
+    <span className="flex flex-col items-end">
+      <span className="flex items-center gap-1">
+        <Sign out={moneyOut(t)} />
+        <Input
+          value={text}
+          inputMode="decimal"
+          aria-label={tr('accrual.amount')}
+          title={tr('accrual.amountTitle')}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+            if (e.key === 'Escape') setText(saved)
+          }}
+          onFocus={(e) => e.target.select()}
+          disabled={edit.isPending}
+          className="h-7 w-24 px-1.5 text-right text-sm font-semibold tabular-nums"
+        />
+      </span>
+      <CellError error={edit.error} />
+    </span>
+  )
+}
+
+/** step8 (2026-12-18, request #28): an accrual's date, changed in place (it moves month with its lines). */
+export function AccrualDateCell({ t }: { t: LedgerTransaction }) {
+  const { t: tr } = useTranslation(['ledger', 'common'])
+  const edit = useEditAccrual()
+  const saved = t.postingDate ?? ''
+  return (
+    <span className="flex flex-col">
+      <Input
+        type="date"
+        value={saved}
+        aria-label={tr('accrual.date')}
+        onChange={(e) => {
+          const date = e.target.value
+          if (date && date !== saved) edit.mutate({ id: t.id, values: { date } })
+        }}
+        disabled={edit.isPending}
+        className="h-7 w-full min-w-0 px-1 text-xs"
+      />
       <CellError error={edit.error} />
     </span>
   )

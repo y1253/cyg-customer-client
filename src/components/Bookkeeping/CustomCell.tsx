@@ -92,6 +92,32 @@ export function CustomCell({
   }
 
   const stored = answer?.value ?? ''
+
+  // step8 (2026-12-18, request #27): a DATE column is a date picker — only a real date can go in.
+  if (column.type === 'DATE') {
+    const bad = stored ? answerProblem(column, stored) : null
+    return (
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <Input
+          type="date"
+          value={bad ? '' : stored}
+          title={bad ? t('cells.clickToFix', { problem: bad }) : rulesText(column)}
+          onChange={(e) => {
+            const v = e.target.value
+            if (v !== stored && !answerProblem(column, v)) save.mutate({ value: v || null })
+          }}
+          disabled={save.isPending}
+          className={cn(
+            'h-7 w-full min-w-0 px-1 text-xs',
+            !stored && column.required && !nameTarget && 'text-amber-700',
+            bad && 'border-destructive',
+          )}
+        />
+        {serverError && <span className="text-[11px] text-destructive">{serverError}</span>}
+      </span>
+    )
+  }
+
   const commit = () => {
     if (draft === null) return
     const why = answerProblem(column, draft)

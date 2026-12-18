@@ -85,7 +85,9 @@
     "changeCategory": "Modifier la catégorie",
     "noRateTitle": "Aucun taux de change connu pour ce jour pour l’instant",
     "noRate": "pas encore de taux",
-    "rate": "Taux {{rate}}"
+    "rate": "Taux {{rate}}",
+    "splitHowMany": "Combien de lignes ?",
+    "splitHowManyHint": "Autant de lignes identiques à {{zero}}, prêtes à remplir."
   },
   "splitRule": {
     "title": "Ventiler cette opération selon une règle ou un groupe de ventilation — une seule fois, aucune règle enregistrée sur le nom",
@@ -156,7 +158,8 @@
       "TEXT": "Tout texte",
       "LETTERS": "Texte seulement (sans chiffres)",
       "NUMBER": "Nombre seulement",
-      "DROPDOWN": "Liste déroulante"
+      "DROPDOWN": "Liste déroulante",
+      "DATE": "Date"
     },
     "atMost_one": "Au plus {{count}} caractère",
     "atMost_many": "Au plus {{count}} caractères",
@@ -173,7 +176,8 @@
     "atMostLower_one": "au plus {{count}} caractère",
     "atMostLower_many": "au plus {{count}} caractères",
     "atMostLower_other": "au plus {{count}} caractères",
-    "notAnOption": "Ne fait pas partie des options"
+    "notAnOption": "Ne fait pas partie des options",
+    "dateOnly": "Une date (AAAA-MM-JJ)"
   },
   "files": {
     "bucket": {
@@ -506,21 +510,27 @@
       "PURCHASE_ORDER": "Bon de commande"
     },
     "recordOnly": "Une soumission ou un bon de commande est seulement conservé pour mémoire : il ne change ni votre bilan ni aucun total.",
-    "partyIn": "Client",
-    "partyOut": "Fournisseur",
     "partyPlaceholder": "Pour qui ?",
     "account": "Inscrit dans {{account}}",
     "date": "Date",
-    "dueDate": "Date d'échéance (facultatif)",
     "amount": "Montant",
-    "category": "Catégorie",
-    "docNumber": "Numéro (facultatif)",
-    "description": "Description (facultatif)",
-    "descriptionPlaceholder": "p. ex. Refonte du site Web",
-    "needAll": "Indiquez pour qui, la date, un montant supérieur à 0 et une catégorie.",
     "editAction": "Modifier la régularisation",
     "deleteAction": "Supprimer la régularisation",
     "deleteConfirm": "Supprimer cette régularisation et ses ventilations ? Cliquez de nouveau pour supprimer.",
-    "due": "échéance {{date}}"
+    "due": "échéance {{date}}",
+    "name": "Nom",
+    "restOnLedger": "Elle est ajoutée comme ligne datée d'aujourd'hui à 0,00 $. Remplissez sa date, son montant, sa catégorie et sa description dans le grand livre, ventilez-la en lignes et ajoutez vos propres colonnes (numéro, échéance …).",
+    "addRow": "Ajouter la ligne",
+    "amountTitle": "Le total de cette régularisation — ses lignes ne peuvent pas dépasser ce montant ; des lignes plus élevées l'augmentent",
+    "newKind": "Nouveau type",
+    "newKindName": "Nom du type",
+    "newKindPlaceholder": "p. ex. Note de crédit",
+    "receivable": "À recevoir (argent entrant)",
+    "payable": "À payer (argent sortant)",
+    "affectsBooks": "Touche les livres",
+    "affectsBooksHint": "Désactivé = conservé pour mémoire seulement, comme une soumission : ni bilan ni totaux.",
+    "addKind": "Ajouter le type",
+    "renameKind": "Renommer ce type",
+    "removeKind": "Retirer ce type (ses lignes gardent le nom intégré)"
   }
 }

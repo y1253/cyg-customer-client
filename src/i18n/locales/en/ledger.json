@@ -80,7 +80,9 @@
     "changeCategory": "Change the category",
     "noRateTitle": "No exchange rate known for this day yet",
     "noRate": "no rate yet",
-    "rate": "Rate {{rate}}"
+    "rate": "Rate {{rate}}",
+    "splitHowMany": "How many rows?",
+    "splitHowManyHint": "That many identical lines at {{zero}}, ready to fill in."
   },
   "splitRule": {
     "title": "Split this transaction by a split rule or group — one time, no rule saved on the name",
@@ -148,7 +150,8 @@
       "TEXT": "Any text",
       "LETTERS": "Text only (no digits)",
       "NUMBER": "Number only",
-      "DROPDOWN": "Dropdown list"
+      "DROPDOWN": "Dropdown list",
+      "DATE": "Date"
     },
     "atMost_one": "At most {{count}} character",
     "atMost_other": "At most {{count}} characters",
@@ -161,7 +164,8 @@
     "atLeastLower_other": "at least {{count}} characters",
     "atMostLower_one": "at most {{count}} character",
     "atMostLower_other": "at most {{count}} characters",
-    "notAnOption": "Not one of the options"
+    "notAnOption": "Not one of the options",
+    "dateOnly": "A date (YYYY-MM-DD)"
   },
   "files": {
     "bucket": {
@@ -479,21 +483,27 @@
       "PURCHASE_ORDER": "Purchase order"
     },
     "recordOnly": "An estimate or a purchase order is kept on record only: it does not change your balance sheet or any total.",
-    "partyIn": "Customer",
-    "partyOut": "Vendor",
     "partyPlaceholder": "Who is it for?",
     "account": "Posted to {{account}}",
     "date": "Date",
-    "dueDate": "Due date (optional)",
     "amount": "Amount",
-    "category": "Category",
-    "docNumber": "Number (optional)",
-    "description": "Description (optional)",
-    "descriptionPlaceholder": "e.g. Website redesign",
-    "needAll": "Fill in who it is for, the date, an amount above 0 and a category.",
     "editAction": "Edit accrual",
     "deleteAction": "Delete accrual",
     "deleteConfirm": "Delete this accrual and its splits? Click again to delete.",
-    "due": "due {{date}}"
+    "due": "due {{date}}",
+    "name": "Name",
+    "restOnLedger": "It is added as a row dated today at $0.00. Fill in its date, amount, category and description on the ledger, split it into lines, and add your own columns (number, due date …).",
+    "addRow": "Add row",
+    "amountTitle": "The total of this accrual — its lines may not add up to more; lines typed above it raise it",
+    "newKind": "New type",
+    "newKindName": "Type name",
+    "newKindPlaceholder": "e.g. Credit memo",
+    "receivable": "Receivable (money in)",
+    "payable": "Payable (money out)",
+    "affectsBooks": "Affects the books",
+    "affectsBooksHint": "Off = kept on record only, like an estimate: no balance sheet, no totals.",
+    "addKind": "Add type",
+    "renameKind": "Rename this type",
+    "removeKind": "Remove this type (its rows keep the built-in name)"
   }
 }

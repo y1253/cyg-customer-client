@@ -26,6 +26,8 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -54,6 +56,8 @@ import { CustomColumnsDialog, type ColumnsDialogStart } from './CustomColumnsDia
 import { NameRuleDialog } from './NameRuleDialog'
 import { AccrualDialog } from './AccrualDialog'
 import {
+  AccrualAmountCell,
+  AccrualDateCell,
   DeleteSplitButton,
   DescriptionCell,
   ProductCell,
@@ -199,7 +203,8 @@ export function LedgerTable({
   const duplicate = useDuplicateSplit()
   const [newSplitId, setNewSplitId] = useState<number | null>(null)
   const [splitError, setSplitError] = useState<string | null>(null)
-  const addSplit = (id: number, parentId: number) => {
+  // step8 (2026-12-18, request #29): Split asks how many — that many identical $0.00 rows.
+  const addSplit = (id: number, parentId: number, count = 1) => {
     setSplitError(null)
     setCollapsed((s) => {
       if (!s.has(parentId)) return s
@@ -207,10 +212,13 @@ export function LedgerTable({
       next.delete(parentId)
       return next
     })
-    duplicate.mutate(id, {
-      onSuccess: (made) => setNewSplitId(made.id),
-      onError: (e) => setSplitError(e.message),
-    })
+    duplicate.mutate(
+      { id, count },
+      {
+        onSuccess: (made) => setNewSplitId(made.id),
+        onError: (e) => setSplitError(e.message),
+      },
+    )
   }
   const [attaching, setAttaching] = useState<LedgerTransaction | null>(null)
   const { auth } = useBook()
@@ -592,7 +600,7 @@ export function LedgerTable({
                     order={layout.order}
                     customById={customById}
                     answers={custom.data?.answers[t.id]}
-                    onSplit={() => addSplit(t.id, t.splitOfId!)}
+                    onSplit={(count) => addSplit(t.id, t.splitOfId!, count)}
                     onAttach={() => setAttaching(t)}
                     onEditName={() => setEditing(t)}
                   />
@@ -651,7 +659,7 @@ export function LedgerTable({
                     </span>
                   )}
                   {!t.kind && <AttachButton count={t.attachments?.length ?? 0} onClick={() => setAttaching(t)} />}
-                  {!t.kind && <SplitButton onClick={() => addSplit(t.id, t.id)} disabled={duplicate.isPending} />}
+                  {!t.kind && <SplitButton onClick={(count) => addSplit(t.id, t.id, count)} disabled={duplicate.isPending} />}
                   {!t.kind && <SplitRuleButton t={t} />}
                 </span>
               )
@@ -659,7 +667,7 @@ export function LedgerTable({
               const cells: Record<string, ReactNode> = {
                 date: (
                   <TableCell key="date" className={cn('align-top', edgeClass(layout.order, 'date'))}>
-                    <DateStack t={t} />
+                    {t.accrual && !t.kind ? <AccrualDateCell t={t} /> : <DateStack t={t} />}
                   </TableCell>
                 ),
                 name: (
@@ -690,7 +698,7 @@ export function LedgerTable({
                         className="mt-0.5 flex max-w-full flex-wrap items-center gap-1 text-left"
                       >
                         <Badge variant="outline" className="border-brand/40 text-[11px] text-brand hover:bg-brand/10">
-                          {tr(`accrual.types.${t.accrual.type}`)}
+                          {t.accrual.label ?? tr(`accrual.types.${t.accrual.type}`)}
                           {t.accrual.docNumber && ` #${t.accrual.docNumber}`}
                         </Badge>
                         {t.accrual.dueDate && (
@@ -748,7 +756,13 @@ export function LedgerTable({
                       edgeClass(layout.order, 'amount'),
                     )}
                   >
-                    {t.kind === 'fx' ? '—' : money(shownAmount(t))}
+                    {t.accrual && !t.kind ? (
+                      <AccrualAmountCell t={t} />
+                    ) : t.kind === 'fx' ? (
+                      '—'
+                    ) : (
+                      money(shownAmount(t))
+                    )}
                     <FxNote t={t} amount={shownAmount(t)} />
                   </TableCell>
                 ),
@@ -1047,7 +1061,7 @@ function SplitRow({
   customById: Map<number, CustomColumn>
   /** step9 (2026-11-19): this split's own answers in the custom columns. */
   answers: CustomColumnsData['answers'][number] | undefined
-  onSplit: () => void
+  onSplit: (count: number) => void
   /** step12 (2026-11-19): a split has its own paperclip. */
   onAttach: () => void
   /** step12 (2026-11-20): its name opens the same window as a transaction's (`NameRuleDialog`). */
@@ -1195,26 +1209,70 @@ function SplitButton({
   disabled,
   ofSplit = false,
 }: {
-  onClick: () => void
+  /** step8 (2026-12-18): how many identical $0.00 rows to add. */
+  onClick: (count: number) => void
   label?: string
   disabled?: boolean
   /** step9 (2026-11-17): on a split row the new line is cut from that split. */
   ofSplit?: boolean
 }) {
   const { t: tr } = useTranslation(['ledger', 'common'])
+  const [open, setOpen] = useState(false)
+  const [count, setCount] = useState('1')
+  const n = Number(count)
+  const ok = Number.isInteger(n) && n >= 1 && n <= 50
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={
-        ofSplit ? tr('table.splitSplitTitle', { zero: money(0) }) : tr('table.splitTitle', { zero: money(0) })
-      }
-      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-brand opacity-0 ring-1 ring-brand/30 transition-opacity group-hover:opacity-100 hover:bg-brand/10 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o)
+        if (o) setCount('1')
+      }}
     >
-      <Split className="size-3.5" />
-      {label ?? tr('table.split')}
-    </button>
+      <PopoverTrigger
+        disabled={disabled}
+        title={
+          ofSplit ? tr('table.splitSplitTitle', { zero: money(0) }) : tr('table.splitTitle', { zero: money(0) })
+        }
+        className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-brand opacity-0 ring-1 ring-brand/30 transition-opacity group-hover:opacity-100 hover:bg-brand/10 focus-visible:opacity-100 data-[popup-open]:opacity-100 [@media(hover:none)]:opacity-100"
+      >
+        <Split className="size-3.5" />
+        {label ?? tr('table.split')}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-56">
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!ok) return
+            setOpen(false)
+            onClick(n)
+          }}
+        >
+          <Label htmlFor="split-count" className="text-xs">
+            {tr('table.splitHowMany')}
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              id="split-count"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={50}
+              step={1}
+              autoFocus
+              value={count}
+              onChange={(e) => setCount(e.target.value)}
+              className="h-8"
+            />
+            <Button type="submit" size="sm" disabled={!ok} className="h-8 bg-brand text-white hover:bg-brand/85">
+              {tr('table.split')}
+            </Button>
+          </div>
+          <p className="text-[11px] text-muted-foreground">{tr('table.splitHowManyHint', { zero: money(0) })}</p>
+        </form>
+      </PopoverContent>
+    </Popover>
   )
 }
 

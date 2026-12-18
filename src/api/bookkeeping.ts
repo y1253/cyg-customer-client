@@ -198,7 +198,14 @@ export type LedgerTransaction = {
    * step8 (2026-12-17): an accrual added by hand (and each split of it). ESTIMATE / PURCHASE_ORDER are on
    * record only — both sides are the receivable / payable and no total counts them.
    */
-  accrual?: { type: AccrualType; docNumber?: string; dueDate?: string }
+  accrual?: {
+    type: AccrualType
+    /** step8 (2026-12-18): the customer's own type it is — its id and name. */
+    kindId?: number
+    label?: string
+    docNumber?: string
+    dueDate?: string
+  }
 }
 
 /** step8 (2026-12-17): what an accrual is. INVOICE / ESTIMATE = receivable (+), BILL / PURCHASE_ORDER = payable (−). */
@@ -211,12 +218,15 @@ export const ACCRUAL_SOURCE = 'ACCRUAL'
 
 export type AccrualInput = {
   type: AccrualType
+  /** step8 (2026-12-18): the customer's own type; its base type wins over `type`. */
+  kindId?: number
   party: string
-  /** YYYY-MM-DD */
-  date: string
-  /** Positive; the type decides the sign. */
-  amount: number
-  category: string
+  /** YYYY-MM-DD; default today. */
+  date?: string
+  /** Positive; the type decides the sign. Default 0. */
+  amount?: number
+  /** Default: the name's own category. */
+  category?: string
   description?: string
   docNumber?: string
   /** YYYY-MM-DD, '' clears it. */
@@ -1169,9 +1179,12 @@ export interface SplitEdit {
   always?: boolean
 }
 
-/** step2 (2026-11-15): Split = one more split at $0.00, a copy of the row clicked. */
-export async function duplicateSplit(auth: BookAuth, id: number): Promise<{ id: number }> {
-  const res = await bookFetch(auth, `/api/bookkeeping/transactions/${id}/splits/duplicate`, { method: 'POST' })
+/**
+ * step2 (2026-11-15): Split = one more split at $0.00, a copy of the row clicked.
+ * step8 (2026-12-18): `count` = that many identical rows.
+ */
+export async function duplicateSplit(auth: BookAuth, id: number, count = 1): Promise<{ id: number; ids: number[] }> {
+  const res = await bookFetch(auth, `/api/bookkeeping/transactions/${id}/splits/duplicate`, json('POST', { count }))
   if (!res.ok) throw await errorFrom(res)
   return res.json()
 }
@@ -1219,6 +1232,37 @@ export async function editAccrual(auth: BookAuth, id: number, values: Partial<Om
 /** Deletes it with its splits. */
 export async function deleteAccrual(auth: BookAuth, id: number): Promise<void> {
   const res = await bookFetch(auth, `/api/bookkeeping/accruals/${id}`, { method: 'DELETE' })
+  if (!res.ok) throw await errorFrom(res)
+}
+
+/** step8 (2026-12-18): the customer's own accrual type — a name on one of the four built-ins. */
+export type AccrualKind = { id: number; name: string; baseType: AccrualType }
+
+export const ACCRUAL_KINDS_KEY = ['bookkeeping', 'accrual-kinds']
+
+export async function fetchAccrualKinds(auth: BookAuth): Promise<AccrualKind[]> {
+  const res = await bookFetch(auth, '/api/bookkeeping/accrual-kinds')
+  if (!res.ok) throw await errorFrom(res)
+  return res.json()
+}
+
+/** `incoming` = receivable (money in); `posts` = affects the books. */
+export async function createAccrualKind(
+  auth: BookAuth,
+  values: { name: string; incoming: boolean; posts: boolean },
+): Promise<AccrualKind> {
+  const res = await bookFetch(auth, '/api/bookkeeping/accrual-kinds', json('POST', values))
+  if (!res.ok) throw await errorFrom(res)
+  return res.json()
+}
+
+export async function renameAccrualKind(auth: BookAuth, id: number, name: string): Promise<void> {
+  const res = await bookFetch(auth, `/api/bookkeeping/accrual-kinds/${id}`, json('PATCH', { name }))
+  if (!res.ok) throw await errorFrom(res)
+}
+
+export async function deleteAccrualKind(auth: BookAuth, id: number): Promise<void> {
+  const res = await bookFetch(auth, `/api/bookkeeping/accrual-kinds/${id}`, { method: 'DELETE' })
   if (!res.ok) throw await errorFrom(res)
 }
 

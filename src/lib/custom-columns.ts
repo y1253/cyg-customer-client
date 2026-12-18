@@ -6,7 +6,7 @@
  */
 import i18n from '@/i18n'
 
-export const CUSTOM_COLUMN_TYPES = ['TEXT', 'LETTERS', 'NUMBER', 'DROPDOWN'] as const
+export const CUSTOM_COLUMN_TYPES = ['TEXT', 'LETTERS', 'NUMBER', 'DROPDOWN', 'DATE'] as const
 export type CustomColumnType = (typeof CUSTOM_COLUMN_TYPES)[number]
 
 export const MAX_ANSWER_CHARS = 1000
@@ -25,7 +25,20 @@ export const TYPE_LABELS: Record<CustomColumnType, string> = {
   get DROPDOWN() {
     return i18n.t('ledger:rules.type.DROPDOWN')
   },
+  get DATE() {
+    return i18n.t('ledger:rules.type.DATE')
+  },
 }
+
+/** step8 (2026-12-18): a DATE column takes a real calendar day, YYYY-MM-DD ("2026-02-30" is not). */
+export function isIsoDate(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false
+  const d = new Date(`${v}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
+
+/** A DROPDOWN or a DATE has no min / max characters. */
+export const hasCharLimits = (type: CustomColumnType) => type !== 'DROPDOWN' && type !== 'DATE'
 
 export interface CustomColumnRules {
   type: CustomColumnType
@@ -38,6 +51,7 @@ export function answerProblem(rules: CustomColumnRules, raw: string): string | n
   const v = raw.trim()
   if (!v) return null
   if (v.length > MAX_ANSWER_CHARS) return i18n.t('ledger:rules.atMost', { count: MAX_ANSWER_CHARS })
+  if (rules.type === 'DATE') return isIsoDate(v) ? null : i18n.t('ledger:rules.dateOnly')
   if (rules.type === 'NUMBER' && !/^-?\d+(?:[.,]\d+)?$/.test(v)) return i18n.t('ledger:rules.numbersOnly')
   if (rules.type === 'LETTERS' && /\d/.test(v)) return i18n.t('ledger:rules.noDigits')
   if (rules.minChars !== null && v.length < rules.minChars) {
@@ -65,7 +79,7 @@ export function typedValue(rules: CustomColumnRules, next: string): string {
 /** The rules in a few words, for the column header's tooltip and the editor. */
 export function rulesText(rules: CustomColumnRules): string {
   const parts = [TYPE_LABELS[rules.type]]
-  if (rules.type !== 'DROPDOWN') {
+  if (hasCharLimits(rules.type)) {
     if (rules.minChars !== null && rules.maxChars !== null) {
       parts.push(i18n.t('ledger:rules.range', { min: rules.minChars, max: rules.maxChars }))
     } else if (rules.minChars !== null) parts.push(i18n.t('ledger:rules.atLeastLower', { count: rules.minChars }))

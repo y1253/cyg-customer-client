@@ -32,3 +32,12 @@ describe('rulesText', () => {
     expect(rulesText({ type: 'DROPDOWN', minChars: null, maxChars: null })).toBe('Dropdown list')
   })
 })
+
+describe('DATE columns (step8, 2026-12-18)', () => {
+  const date = { type: 'DATE' as const, minChars: null, maxChars: null }
+  it('takes only a real YYYY-MM-DD day', () => {
+    expect(answerProblem(date, '2026-12-18')).toBeNull()
+    expect(answerProblem(date, '2026-02-30')).toBe('A date (YYYY-MM-DD)')
+    expect(answerProblem(date, 'tomorrow')).toBe('A date (YYYY-MM-DD)')
+  })
+})

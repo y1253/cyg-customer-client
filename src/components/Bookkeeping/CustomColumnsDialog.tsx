@@ -17,6 +17,7 @@ import {
 import { ApiError } from '@/api/client'
 import {
   CUSTOM_COLUMN_TYPES,
+  hasCharLimits,
   rulesText,
   storedAnswerProblem,
   TYPE_LABELS,
@@ -48,7 +49,9 @@ function draftProblem(d: Draft): string | null {
   if (!d.name.trim()) return i18n.t('ledger:columnsDialog.needName')
   const min = d.minChars === '' ? null : Number(d.minChars)
   const max = d.maxChars === '' ? null : Number(d.maxChars)
-  if (d.type !== 'DROPDOWN') {
+  if (d.type === 'DATE') {
+    // step8 (2026-12-18): a date has no character limits.
+  } else if (d.type !== 'DROPDOWN') {
     for (const v of [min, max]) {
       if (v !== null && (!Number.isInteger(v) || v < 0 || v > 1000)) return i18n.t('ledger:columnsDialog.charsRange')
     }
@@ -124,8 +127,8 @@ export function CustomColumnsDialog({
           const problem = storedAnswerProblem(
             {
               type: draft.type,
-              minChars: draft.type === 'DROPDOWN' || draft.minChars === '' ? null : Number(draft.minChars),
-              maxChars: draft.type === 'DROPDOWN' || draft.maxChars === '' ? null : Number(draft.maxChars),
+              minChars: !hasCharLimits(draft.type) || draft.minChars === '' ? null : Number(draft.minChars),
+              maxChars: !hasCharLimits(draft.type) || draft.maxChars === '' ? null : Number(draft.maxChars),
               options: draft.type === 'DROPDOWN' ? draft.options.filter((o) => o.label.trim()) : [],
             },
             a,
@@ -154,8 +157,8 @@ export function CustomColumnsDialog({
       {
         ...draft,
         name: draft.name.trim(),
-        minChars: draft.type === 'DROPDOWN' || draft.minChars === '' ? null : Number(draft.minChars),
-        maxChars: draft.type === 'DROPDOWN' || draft.maxChars === '' ? null : Number(draft.maxChars),
+        minChars: !hasCharLimits(draft.type) || draft.minChars === '' ? null : Number(draft.minChars),
+        maxChars: !hasCharLimits(draft.type) || draft.maxChars === '' ? null : Number(draft.maxChars),
         options: draft.type === 'DROPDOWN' ? draft.options.filter((o) => o.label.trim()) : [],
       },
       {
@@ -368,7 +371,7 @@ export function CustomColumnsDialog({
                   <Plus className="size-4" /> {t('columnsDialog.addOption')}
                 </Button>
               </div>
-            ) : (
+            ) : draft.type === 'DATE' ? null : (
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="cc-min">{t('columnsDialog.minChars')}</Label>
