@@ -1,31 +1,12 @@
-import { useState, type FormEvent } from 'react'
-import { Building2, Check, ChevronDown, Loader2, Pencil, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Building2, Check, ChevronDown, Pencil, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Book } from '@/api/books'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useCreateBook, useRenameBook } from '@/hooks/useBooks'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { sortByLabel } from '@/lib/sort'
 import { cn } from '@/lib/utils'
+import { BookNameForm } from './BookNameForm'
 
 /**
  * step12c: which bookkeeping company the page shows. Every statement, file, rule and report
@@ -84,7 +65,7 @@ export function BookSwitcher({
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
         <DialogContent>
           {dialog && (
-            <NameForm
+            <BookNameForm
               key={dialog}
               mode={dialog}
               current={current}
@@ -97,66 +78,5 @@ export function BookSwitcher({
         </DialogContent>
       </Dialog>
     </>
-  )
-}
-
-function NameForm({
-  mode,
-  current,
-  onDone,
-}: {
-  mode: 'new' | 'rename'
-  current: Book
-  onDone: (book: Book) => void
-}) {
-  const { t } = useTranslation(['books', 'common'])
-  const create = useCreateBook()
-  const rename = useRenameBook()
-  const [name, setName] = useState(mode === 'rename' ? current.name : '')
-  const pending = create.isPending || rename.isPending
-  const error = create.error ?? rename.error
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const clean = name.trim()
-    if (!clean) return
-    if (mode === 'new') create.mutate(clean, { onSuccess: onDone })
-    else rename.mutate({ id: current.id, name: clean }, { onSuccess: onDone })
-  }
-
-  return (
-    <form onSubmit={submit} className="contents">
-      <DialogHeader>
-        <DialogTitle>{mode === 'new' ? t('switcher.new') : t('switcher.renameTitle')}</DialogTitle>
-        <DialogDescription>
-          {mode === 'new'
-            ? t('switcher.newHint')
-            : t('switcher.renameHint')}
-        </DialogDescription>
-      </DialogHeader>
-      <div className="grid gap-1.5">
-        <Label htmlFor="book-name">{t('switcher.nameLabel')}</Label>
-        <Input
-          id="book-name"
-          autoFocus
-          maxLength={120}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('switcher.namePlaceholder')}
-        />
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error.message}
-          </p>
-        )}
-      </div>
-      <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" />}>{t('common:actions.cancel')}</DialogClose>
-        <Button type="submit" disabled={pending || !name.trim()} className="bg-brand text-white hover:bg-brand/85">
-          {pending && <Loader2 className="size-4 animate-spin" />}
-          {mode === 'new' ? t('switcher.create') : t('common:actions.save')}
-        </Button>
-      </DialogFooter>
-    </form>
   )
 }

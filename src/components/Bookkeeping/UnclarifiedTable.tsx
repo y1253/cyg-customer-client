@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { UnrecognizedName } from '@/api/bookkeeping'
+import type { UnrecognizedName } from '@/api/bookkeeping/names'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from '@/components/ui/table'
 import { currentLocale } from '@/i18n'
@@ -8,7 +8,7 @@ import { money } from '@/lib/money'
 import { applyTable, useTableControls, type ColumnDef } from '@/lib/table-sort'
 import { cn } from '@/lib/utils'
 import { ColumnHeader } from './ColumnHeader'
-import { DescriptionLink } from './DescriptionsLine'
+import { DescriptionLink } from './DescriptionLink'
 import { descriptionDragProps } from './name-drag'
 
 const COLUMNS: ColumnDef<UnrecognizedName>[] = [

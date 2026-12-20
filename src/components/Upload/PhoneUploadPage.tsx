@@ -11,6 +11,7 @@ import {
 } from '@/api/attachments'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Progress } from '@/components/ui/progress'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * step2 (2026-11-11): the page a phone opens from the QR code on the paperclip card — no
@@ -117,7 +118,7 @@ export function PhoneUploadPage() {
           </>
         )}
 
-        {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-destructive">{error}</p>}
+        {error && <ErrorText className="rounded-xl bg-red-50 px-4 py-3">{error}</ErrorText>}
 
         {sent.length > 0 && (
           <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">

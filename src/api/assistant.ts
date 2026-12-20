@@ -1,5 +1,5 @@
-import { bookFetch, type BookAuth } from './bookkeeping'
-import { errorFrom, fetchWithAuth } from './client'
+import type { BookAuth } from './bookkeeping/book'
+import { bookParams, http } from './client'
 
 /** Where a message came from: the website chat, a text, or WhatsApp to a receipt number. */
 export type AssistantChannel = 'BOT' | 'SMS' | 'WHATSAPP' | 'EMAIL' | 'VOICE'
@@ -60,81 +60,93 @@ export const ATTACHMENT_CHAT_KEY = ['attachment-chat'] as const
 export const STATEMENT_CHAT_KEY = ['statement-chat'] as const
 export const ATTACHMENT_MESSAGES_KEY = ['attachment-messages'] as const
 
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-})
-
 /** Whether the firm turned the assistant on (`AI_ASSISTANT`). Not book-scoped. */
 export async function fetchAssistantConfig(token: string): Promise<{ enabled: boolean }> {
-  const res = await fetchWithAuth(token, '/api/assistant/config')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/assistant/config', token })
 }
 
 export async function sendAssistantMessage(
   auth: BookAuth,
   body: { conversationId?: number; text: string; attachmentIds?: number[] },
 ): Promise<AssistantReply> {
-  const res = await bookFetch(auth, '/api/assistant/chat', json('POST', body))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: body,
+    url: '/api/assistant/chat',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function fetchConversations(auth: BookAuth): Promise<AssistantConversation[]> {
-  const res = await bookFetch(auth, '/api/assistant/conversations')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/assistant/conversations', params: bookParams(auth), token: auth.token })
 }
 
 export async function fetchConversationMessages(auth: BookAuth, id: number): Promise<AssistantMessage[]> {
-  const res = await bookFetch(auth, `/api/assistant/conversations/${id}/messages`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/assistant/conversations/${id}/messages`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function fetchAssistantRules(auth: BookAuth): Promise<AssistantRule[]> {
-  const res = await bookFetch(auth, '/api/assistant/rules')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/assistant/rules', params: bookParams(auth), token: auth.token })
 }
 
 export async function deleteAssistantRule(auth: BookAuth, id: number): Promise<void> {
-  const res = await bookFetch(auth, `/api/assistant/rules/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
+  await http({
+    method: 'DELETE',
+    url: `/api/assistant/rules/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function fetchAttachmentChat(auth: BookAuth, attachmentId: number): Promise<AttachmentChat> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${attachmentId}/chat`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/bookkeeping/attachments/${attachmentId}/chat`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function sendAttachmentChat(auth: BookAuth, attachmentId: number, text: string): Promise<AssistantReply> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${attachmentId}/chat`, json('POST', { text }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: { text },
+    url: `/api/bookkeeping/attachments/${attachmentId}/chat`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** step8: the "Ask AI" thread about one statement we could not read (same shape as a file's). */
 export async function fetchStatementChat(auth: BookAuth, statementId: number): Promise<AttachmentChat> {
-  const res = await bookFetch(auth, `/api/bookkeeping/statements/${statementId}/chat`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/bookkeeping/statements/${statementId}/chat`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function sendStatementChat(auth: BookAuth, statementId: number, text: string): Promise<AssistantReply> {
-  const res = await bookFetch(auth, `/api/bookkeeping/statements/${statementId}/chat`, json('POST', { text }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: { text },
+    url: `/api/bookkeeping/statements/${statementId}/chat`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** step11b: every AI message linked to one file, on any channel (kept after it is deleted). */
 export async function fetchAttachmentMessages(auth: BookAuth, attachmentId: number): Promise<AssistantMessage[]> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${attachmentId}/messages`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/bookkeeping/attachments/${attachmentId}/messages`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export const CHANGES_KEY = ['assistant-changes'] as const
@@ -144,9 +156,7 @@ export const CHANGES_KEY = ['assistant-changes'] as const
  * receipt / bank feed changed their books. Not book-scoped.
  */
 export async function fetchChanges(token: string): Promise<{ version: string }> {
-  const res = await fetchWithAuth(token, '/api/assistant/changes')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/assistant/changes', token })
 }
 
 /**
@@ -161,9 +171,13 @@ export async function transcribeDictation(
   const form = new FormData()
   form.append('file', recording, filename)
   // No Content-Type header: the browser sets the multipart boundary itself.
-  const res = await bookFetch(auth, '/api/assistant/transcribe', { method: 'POST', body: form })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: form,
+    url: '/api/assistant/transcribe',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export const CALL_ME_KEY = ['call-me'] as const
@@ -173,9 +187,7 @@ export const CALL_ME_KEY = ['call-me'] as const
 export async function fetchCallMe(
   auth: BookAuth,
 ): Promise<{ available: boolean; voice?: boolean; hasPhone?: boolean }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/call-me')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/call-me', params: bookParams(auth), token: auth.token })
 }
 
 /**
@@ -187,9 +199,13 @@ export async function requestCallMe(
   /** step2 (2026-11-09): `{}` = the chat bubble's general "Call me" from the website. */
   target: { statementId: number } | { attachmentId: number } | Record<string, never>,
 ): Promise<{ ok: boolean; message: string }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/call-me', json('POST', target))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: target,
+    url: '/api/bookkeeping/call-me',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /**
@@ -197,7 +213,10 @@ export async function requestCallMe(
  * customer's own phone so they have it saved. `ok: false` = not sent (`message` says why).
  */
 export async function requestWelcomeText(auth: BookAuth): Promise<{ ok: boolean; message: string }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/welcome-text', { method: 'POST' })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    url: '/api/bookkeeping/welcome-text',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }

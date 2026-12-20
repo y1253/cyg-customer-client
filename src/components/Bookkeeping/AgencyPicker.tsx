@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Split } from 'lucide-react'
-import type { TaxAgency } from '@/api/bookkeeping'
+import type { TaxAgency } from '@/api/bookkeeping/tax'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'

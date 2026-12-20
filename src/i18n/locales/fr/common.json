@@ -11,6 +11,12 @@
     "frShort": "FR",
     "enShort": "EN"
   },
+  "routeError": {
+    "title": "Une erreur est survenue",
+    "text": "Cette page n’a pas pu s’afficher. Rechargez-la ou revenez à la page d’accueil.",
+    "reload": "Recharger",
+    "home": "Page d’accueil"
+  },
   "unknown": "Inconnu",
   "duration": {
     "minSec": "{{m}} min {{s}} s",

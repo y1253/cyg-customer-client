@@ -1,5 +1,6 @@
-import { bookFetch, bookUrl, type AttachmentKind, type BookAuth } from './bookkeeping'
-import { errorFrom, handleUnauthorized } from './client'
+import type { BookAuth } from './bookkeeping/book'
+import type { AttachmentKind } from './bookkeeping/ledger'
+import { blobUrl, bookParams, http, uploadWithProgress } from './client'
 import i18n from '@/i18n'
 
 /**
@@ -139,20 +140,12 @@ export type Intake = {
 }
 
 export async function fetchIntake(auth: BookAuth): Promise<Intake> {
-  const res = await bookFetch(auth, '/api/bookkeeping/intake')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/intake', params: bookParams(auth), token: auth.token })
 }
-
-const json = (method: string, body?: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: body === undefined ? undefined : JSON.stringify(body),
-})
 
 /**
  * Receipts, cheque photos and voice notes; `transactionId` adds them to that transaction.
- * XHR rather than fetch so the upload reports progress.
+ * Reports the upload's progress.
  */
 export function uploadAttachments(
   auth: BookAuth,
@@ -162,48 +155,25 @@ export function uploadAttachments(
   /** step2: uploaded inside a name's folder (and subfolder) on the Names tab — it stays there. */
   place: FilePlace = {},
 ): Promise<Attachment[]> {
-  return new Promise((resolve, reject) => {
-    const form = new FormData()
-    if (transactionId != null) form.append('transactionId', String(transactionId))
-    if (place.name) form.append('name', place.name)
-    if (place.folderId != null) form.append('folderId', String(place.folderId))
-    files.forEach((f) => form.append('files', f, f.name))
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', bookUrl(auth, '/api/bookkeeping/attachments'))
-    xhr.setRequestHeader('Authorization', `Bearer ${auth.token}`)
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded / e.total)
-    }
-    xhr.onload = () => {
-      if (xhr.status === 401) {
-        handleUnauthorized()
-        return reject(new Error(i18n.t('ledger:upload.logInAgain')))
-      }
-      let body: unknown = null
-      try {
-        body = JSON.parse(xhr.responseText)
-      } catch {
-        /* non-JSON error page */
-      }
-      if (xhr.status >= 200 && xhr.status < 300) return resolve(body as Attachment[])
-      const message = (body as { message?: string | string[] } | null)?.message
-      reject(
-        new Error(
-          xhr.status === 413
-            ? i18n.t('ledger:upload.tooLarge')
-            : ((Array.isArray(message) ? message[0] : message) ?? i18n.t('ledger:upload.failed')),
-        ),
-      )
-    }
-    xhr.onerror = () => reject(new Error(i18n.t('ledger:upload.network')))
-    xhr.send(form)
-  })
+  const form = new FormData()
+  if (transactionId != null) form.append('transactionId', String(transactionId))
+  if (place.name) form.append('name', place.name)
+  if (place.folderId != null) form.append('folderId', String(place.folderId))
+  files.forEach((f) => form.append('files', f, f.name))
+  return uploadWithProgress<Attachment[]>(
+    { url: '/api/bookkeeping/attachments', params: bookParams(auth), token: auth.token, data: form },
+    onProgress,
+    {
+      logInAgain: i18n.t('ledger:upload.logInAgain'),
+      tooLarge: i18n.t('ledger:upload.tooLarge'),
+      failed: i18n.t('ledger:upload.failed'),
+      network: i18n.t('ledger:upload.network'),
+    },
+  )
 }
 
 export async function fetchAttachments(auth: BookAuth): Promise<Attachment[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/attachments')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/attachments', params: bookParams(auth), token: auth.token })
 }
 
 /** Attach to a transaction (its items become splits when it has none), or `null` to detach. */
@@ -212,22 +182,32 @@ export async function setAttachmentTransaction(
   id: number,
   transactionId: number | null,
 ): Promise<Attachment> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}`, json('PATCH', { transactionId }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'PATCH',
+    data: { transactionId },
+    url: `/api/bookkeeping/attachments/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** Replace the transaction's splits with the receipt's items. */
 export async function applyAttachmentItems(auth: BookAuth, id: number): Promise<Attachment> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}/apply-items`, json('POST'))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    url: `/api/bookkeeping/attachments/${id}/apply-items`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function retryAttachment(auth: BookAuth, id: number): Promise<Attachment> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}/retry`, json('POST'))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    url: `/api/bookkeeping/attachments/${id}/retry`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** A file "Read all again" takes: it failed, or was read but matched nothing (server: `retryAll`). */
@@ -236,14 +216,22 @@ export const rereadableFile = (a: Pick<Attachment, 'status'>): boolean =>
 
 /** "Read all again": every FAILED / UNMATCHED file of `ids` back to reading. */
 export async function retryAttachments(auth: BookAuth, ids: number[]): Promise<{ queued: number }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/attachments/retry-all', json('POST', { ids }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: { ids },
+    url: '/api/bookkeeping/attachments/retry-all',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function deleteAttachment(auth: BookAuth, id: number): Promise<void> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
+  await http({
+    method: 'DELETE',
+    url: `/api/bookkeeping/attachments/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** The file as an object URL (the route needs the Bearer token, so no plain link). Revoke it when done. */
@@ -251,9 +239,11 @@ export async function attachmentObjectUrl(auth: BookAuth, id: number, original: 
   // step9: `original` = the whole image a cropped file was cut out of; step2 (2026-11-13):
   // 'raw' = the picture exactly as it arrived, before the clean-up pass.
   const query = original === 'raw' ? '?raw=1' : original ? '?original=1' : ''
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}/file${query}`)
-  if (!res.ok) throw await errorFrom(res)
-  return URL.createObjectURL(await res.blob())
+  return blobUrl({
+    url: `/api/bookkeeping/attachments/${id}/file${query}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 // ── step2 (2026-11-11): files live in the Names tab ─────────────────────────
@@ -272,44 +262,61 @@ export async function placeAttachment(
   id: number,
   body: { name?: string | null; folderId?: number | null; displayName?: string | null },
 ): Promise<Attachment> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}/place`, json('PATCH', body))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'PATCH',
+    data: body,
+    url: `/api/bookkeeping/attachments/${id}/place`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function fetchNameFolders(auth: BookAuth): Promise<NameFolder[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/name-folders')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/name-folders', params: bookParams(auth), token: auth.token })
 }
 
 export async function createNameFolder(
   auth: BookAuth,
   body: { name: string | null; parentId: number | null; title: string },
 ): Promise<NameFolder[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/name-folders', json('POST', body))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: body,
+    url: '/api/bookkeeping/name-folders',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function renameNameFolder(auth: BookAuth, id: number, title: string): Promise<NameFolder[]> {
-  const res = await bookFetch(auth, `/api/bookkeeping/name-folders/${id}`, json('PATCH', { title }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'PATCH',
+    data: { title },
+    url: `/api/bookkeeping/name-folders/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** Its files and subfolders move up a level. */
 export async function deleteNameFolder(auth: BookAuth, id: number): Promise<NameFolder[]> {
-  const res = await bookFetch(auth, `/api/bookkeeping/name-folders/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'DELETE',
+    url: `/api/bookkeeping/name-folders/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** A name added by hand — listed from now on, with or without transactions. */
 export async function addName(auth: BookAuth, name: string, group: string | null): Promise<{ name: string }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/names', json('POST', { name, group }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: { name, group },
+    url: '/api/bookkeeping/names',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** The email a file came in. `partial` = only its words were kept (it came before step2). */
@@ -325,9 +332,11 @@ export type AttachmentEmail = {
 }
 
 export async function fetchAttachmentEmail(auth: BookAuth, id: number): Promise<AttachmentEmail> {
-  const res = await bookFetch(auth, `/api/bookkeeping/attachments/${id}/email`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/bookkeeping/attachments/${id}/email`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** A 30-minute link a phone opens (by QR code) to send files into this book. */
@@ -335,51 +344,46 @@ export async function phoneUploadLink(
   auth: BookAuth,
   place: FilePlace = {},
 ): Promise<{ url: string; expiresInMinutes: number }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/phone-upload-link', json('POST', place))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: place,
+    url: '/api/bookkeeping/phone-upload-link',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** "Send a welcome email": our inbox emails `to` how to send documents in. */
 export async function sendWelcomeEmail(auth: BookAuth, to: string): Promise<{ ok: boolean; message: string }> {
-  const res = await bookFetch(auth, '/api/bookkeeping/welcome-email', json('POST', { to }))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    data: { to },
+    url: '/api/bookkeeping/welcome-email',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** The QR page (no sign-in): which book the link sends to. */
 export async function fetchPhoneUpload(token: string): Promise<{ bookName: string; name: string | null }> {
-  const res = await fetch(`/api/phone-upload/${encodeURIComponent(token)}`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: `/api/phone-upload/${encodeURIComponent(token)}`, anonymous: true })
 }
 
-/** The QR page's upload — XHR for progress, like `uploadAttachments`, with no sign-in. */
+/** The QR page's upload — with progress, like `uploadAttachments`, with no sign-in. */
 export function phoneUpload(
   token: string,
   files: File[],
   onProgress: (fraction: number) => void,
 ): Promise<Array<{ id: number; filename: string }>> {
-  return new Promise((resolve, reject) => {
-    const form = new FormData()
-    files.forEach((f) => form.append('files', f, f.name))
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', `/api/phone-upload/${encodeURIComponent(token)}`)
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded / e.total)
-    }
-    xhr.onload = () => {
-      let body: unknown = null
-      try {
-        body = JSON.parse(xhr.responseText)
-      } catch {
-        /* non-JSON error page */
-      }
-      if (xhr.status >= 200 && xhr.status < 300) return resolve(body as Array<{ id: number; filename: string }>)
-      const message = (body as { message?: string | string[] } | null)?.message
-      reject(new Error((Array.isArray(message) ? message[0] : message) ?? i18n.t('ledger:upload.failed')))
-    }
-    xhr.onerror = () => reject(new Error(i18n.t('ledger:upload.network')))
-    xhr.send(form)
-  })
+  const form = new FormData()
+  files.forEach((f) => form.append('files', f, f.name))
+  return uploadWithProgress<Array<{ id: number; filename: string }>>(
+    { url: `/api/phone-upload/${encodeURIComponent(token)}`, anonymous: true, data: form },
+    onProgress,
+    {
+      logInAgain: i18n.t('ledger:upload.failed'),
+      failed: i18n.t('ledger:upload.failed'),
+      network: i18n.t('ledger:upload.network'),
+    },
+  )
 }

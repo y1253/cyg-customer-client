@@ -8,12 +8,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import {
-  useCopyCustomColumns,
-  useCustomColumns,
-  useDeleteCustomColumn,
-  useSaveCustomColumn,
-} from '@/hooks/useCustomColumns'
+import { useCopyCustomColumns } from '@/hooks/custom-columns/useCopyCustomColumns'
+import { useCustomColumns } from '@/hooks/custom-columns/useCustomColumns'
+import { useDeleteCustomColumn } from '@/hooks/custom-columns/useDeleteCustomColumn'
+import { useSaveCustomColumn } from '@/hooks/custom-columns/useSaveCustomColumn'
 import { ApiError } from '@/api/client'
 import {
   CUSTOM_COLUMN_TYPES,
@@ -24,7 +22,8 @@ import {
   type CustomColumnType,
 } from '@/lib/custom-columns'
 import i18n from '@/i18n'
-import { ColumnNameAnswers } from './NameColumnAnswers'
+import { ColumnNameAnswers } from './ColumnNameAnswers'
+import { ErrorText } from '@/components/common/ErrorText'
 
 type Draft = Omit<CustomColumnInput, 'minChars' | 'maxChars'> & {
   id?: number
@@ -283,7 +282,7 @@ export function CustomColumnsDialog({
               <p className="text-xs text-muted-foreground">{t('columnsDialog.sameAsHelp')}</p>
             )}
             {(remove.error || copy.error) && (
-              <p className="text-sm text-destructive">{(remove.error ?? copy.error)?.message}</p>
+              <ErrorText>{(remove.error ?? copy.error)?.message}</ErrorText>
             )}
           </div>
         )}
@@ -426,7 +425,7 @@ export function CustomColumnsDialog({
               </div>
             )}
             {((tried && problem && !toFix.length) || (save.error && !refused)) && (
-              <p className="text-sm text-destructive">{(tried && problem) || save.error?.message}</p>
+              <ErrorText>{(tried && problem) || save.error?.message}</ErrorText>
             )}
             <div className="flex flex-wrap justify-end gap-2">
               {editing && (

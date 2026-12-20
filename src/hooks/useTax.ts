@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchTax, TAX_KEY } from '@/api/bookkeeping'
+import { TAX_KEY } from '@/api/bookkeeping/book'
+import { fetchTax } from '@/api/bookkeeping/tax'
 import { useBook } from './useBook'
 
 /** The customer's split rules (which names they split is on the Names tab). */

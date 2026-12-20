@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { INTAKE_KEY } from '@/api/bookkeeping'
+import { INTAKE_KEY } from '@/api/bookkeeping/book'
 import { updateMe, type UpdateMeValues } from '@/api/customerAuth'
 import { useAuth } from '@/context/AuthContext'
 

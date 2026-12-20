@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Phone } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { CALL_ME_KEY, fetchCallMe, requestCallMe } from '@/api/assistant'
+import { CALL_ME_KEY } from '@/api/assistant'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useCallMe } from '@/hooks/assistant/useCallMe'
+import { useRequestCallMe } from '@/hooks/assistant/useRequestCallMe'
 import { useBook } from '@/hooks/useBook'
 import { useUpdateMe } from '@/hooks/useUpdateMe'
+import { PhonePromptForm } from './PhonePromptForm'
 
 /**
  * step2: "Call me" in the chat of one statement or one attachment. The AI phones the
@@ -31,19 +33,8 @@ export function CallMeButton({
   const [asking, setAsking] = useState(false)
   const [phone, setPhone] = useState('')
   const updateMe = useUpdateMe()
-  const available = useQuery({
-    queryKey: book.key(CALL_ME_KEY),
-    queryFn: () => fetchCallMe(book.auth),
-    enabled: !!book.token,
-    staleTime: 5 * 60_000,
-  })
-  const call = useMutation({
-    mutationFn: () => requestCallMe(book.auth, target),
-    onSettled: () =>
-      queryClient.invalidateQueries({
-        queryKey: 'statementId' in target ? ['statement-chat'] : ['attachment-chat'],
-      }),
-  })
+  const available = useCallMe()
+  const call = useRequestCallMe(target)
   const data = available.data
   // Older servers answer only `available`.
   const voice = data?.voice ?? data?.available ?? false
@@ -69,13 +60,17 @@ export function CallMeButton({
     <Popover open={asking} onOpenChange={setAsking}>
       <PopoverTrigger render={button} />
       <PopoverContent align="start" className="w-72">
-        <form
+        <PhonePromptForm
           className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!phone.trim()) return
+          inputClassName="h-8"
+          phone={phone}
+          onPhoneChange={setPhone}
+          pending={updateMe.isPending}
+          error={updateMe.error}
+          submitLabel={t('callMe.callMe')}
+          onSave={(number) =>
             updateMe.mutate(
-              { phone: phone.trim() },
+              { phone: number },
               {
                 onSuccess: async () => {
                   setAsking(false)
@@ -84,32 +79,11 @@ export function CallMeButton({
                 },
               },
             )
-          }}
+          }
         >
           <p className="text-sm font-medium text-[#0B1C2C]">{t('callMe.whatNumber')}</p>
           <p className="text-xs text-muted-foreground">{t('callMe.savedNote')}</p>
-          <div className="flex gap-1.5">
-            <Input
-              autoFocus
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phone}
-              placeholder={t('callMe.phonePlaceholder')}
-              onChange={(e) => setPhone(e.target.value)}
-              className="h-8"
-            />
-            <Button
-              type="submit"
-              size="sm"
-              disabled={updateMe.isPending || !phone.trim()}
-              className="bg-brand text-white hover:bg-brand/85"
-            >
-              {updateMe.isPending ? <Loader2 className="size-3.5 animate-spin" /> : t('callMe.callMe')}
-            </Button>
-          </div>
-          {updateMe.error && <p className="text-xs text-destructive">{updateMe.error.message}</p>}
-        </form>
+        </PhonePromptForm>
       </PopoverContent>
     </Popover>
   )

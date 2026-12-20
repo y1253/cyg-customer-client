@@ -1,5 +1,5 @@
 import i18n from '@/i18n'
-import { errorFrom, fetchWithAuth, safeFetch } from './client'
+import { http } from './client'
 
 /** step12c: PHONE = opened by text / WhatsApp / call; signs in with a texted code. */
 export type AuthType = 'PASSWORD' | 'GOOGLE' | 'PHONE'
@@ -63,13 +63,7 @@ export type ResetPasswordValues = { email: string; code: string; newPassword: st
 export type ChangePasswordValues = { currentPassword?: string; code?: string; newPassword: string }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await safeFetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return (await res.json()) as T
+  return http<T>({ method: 'POST', data: body, url, anonymous: true })
 }
 
 /** Step 1: emails a 6-digit code. The account exists only after `verifySignup`. */
@@ -111,23 +105,16 @@ export function verifyPhoneCode(phone: string, code: string): Promise<AuthResult
 
 /** step12c: an account opened by phone adds an email — a code is emailed to it first. */
 export async function sendEmailCode(token: string, email: string): Promise<SignupStarted> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me/email/code', {
+  return http<SignupStarted>({
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    data: { email },
+    url: '/api/customer-auth/me/email/code',
+    token,
   })
-  if (!res.ok) throw await errorFrom(res)
-  return (await res.json()) as SignupStarted
 }
 
 export async function verifyEmail(token: string, email: string, code: string): Promise<Customer> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me/email', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, code }),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return (await res.json()) as Customer
+  return http<Customer>({ method: 'POST', data: { email, code }, url: '/api/customer-auth/me/email', token })
 }
 
 /** "Sarah", else the phone / email — for a greeting or an avatar. */
@@ -146,25 +133,15 @@ export type AuthConfig = {
 }
 
 export async function fetchAuthConfig(): Promise<AuthConfig> {
-  const res = await safeFetch('/api/customer-auth/config')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/customer-auth/config', anonymous: true })
 }
 
 export async function fetchMe(token: string): Promise<Customer> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/customer-auth/me', token })
 }
 
 export async function updateMe(token: string, values: UpdateMeValues): Promise<Customer> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(values),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ method: 'PATCH', data: values, url: '/api/customer-auth/me', token })
 }
 
 /** Returns a fresh session: every other device is signed out by the change. */
@@ -172,20 +149,10 @@ export async function changePassword(
   token: string,
   values: ChangePasswordValues,
 ): Promise<AuthResult> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me/password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(values),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ method: 'POST', data: values, url: '/api/customer-auth/me/password', token })
 }
 
 /** For an account with no password yet: emails a code to set one. */
 export async function sendPasswordCode(token: string): Promise<SignupStarted> {
-  const res = await fetchWithAuth(token, '/api/customer-auth/me/password/code', {
-    method: 'POST',
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ method: 'POST', url: '/api/customer-auth/me/password/code', token })
 }

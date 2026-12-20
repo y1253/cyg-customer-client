@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deleteStatement, STATEMENTS_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping'
+import { STATEMENTS_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping/book'
+import { deleteStatement } from '@/api/bookkeeping/statements'
 import { useBook } from './useBook'
 
 export function useDeleteStatement() {

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { saveAgency, type TaxAgencyInput } from '@/api/bookkeeping'
+import { saveAgency, type TaxAgencyInput } from '@/api/bookkeeping/tax'
 import { useBook } from './useBook'
 import { useInvalidateBookkeeping } from './useInvalidateBookkeeping'
 

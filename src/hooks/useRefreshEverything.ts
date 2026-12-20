@@ -9,7 +9,7 @@ import {
 } from '@/api/assistant'
 import { BANK_FEEDS_KEY } from '@/api/bankFeeds'
 import { AI_SCHEDULES_KEY, SCHEDULES_KEY } from '@/api/schedules'
-import { BOOKS_KEY } from './useBooks'
+import { BOOKS_KEY } from '@/hooks/books/keys'
 
 /**
  * step12h: everything the AI can change, on every page — every book's data (the bare

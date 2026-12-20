@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchStatements, isBusy, REPORTS_KEY, STATEMENTS_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping'
+import { REPORTS_KEY, STATEMENTS_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping/book'
+import { fetchStatements, isBusy } from '@/api/bookkeeping/statements'
 import { useBook } from './useBook'
 
 /** The customer's statements. Polls every 4s while any is still being read. */

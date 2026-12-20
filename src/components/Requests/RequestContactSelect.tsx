@@ -5,7 +5,7 @@ import { REQUEST_CONTACT_METHODS, type FeatureRequest, type RequestContactMethod
 import { PhoneNumberDialog } from '@/components/LiveAssist/PhoneNumberDialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAuth } from '@/context/AuthContext'
-import { useSetRequestContact } from '@/hooks/useFeatureRequests'
+import { useSetRequestContact } from '@/hooks/feature-requests/useSetRequestContact'
 
 const ICON = { CALL: Phone, SMS: MessageSquare, EMAIL: Mail } as const
 

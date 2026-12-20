@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchNames, NAMES_KEY } from '@/api/bookkeeping'
+import { NAMES_KEY } from '@/api/bookkeeping/book'
+import { fetchNames } from '@/api/bookkeeping/names'
 import { useBook } from './useBook'
 
 /** Every payee name the AI read, with its category, type and tax switch. */

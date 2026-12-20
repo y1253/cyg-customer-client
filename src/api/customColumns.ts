@@ -1,5 +1,5 @@
-import { errorFrom } from './client'
-import { bookFetch, type BookAuth } from './bookkeeping'
+import { bookParams, http } from './client'
+import type { BookAuth } from './bookkeeping/book'
 import type { CustomColumnType } from '@/lib/custom-columns'
 
 /** step8 (2026-11-11): one of the customer's own ledger columns in this book. */
@@ -58,16 +58,13 @@ export interface CustomColumnInput {
 
 export const CUSTOM_COLUMNS_KEY = ['bookkeeping', 'custom-columns'] as const
 
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-})
+type Send = { method: string; data?: unknown }
 
-async function call(auth: BookAuth, url: string, init?: RequestInit): Promise<CustomColumnsData> {
-  const res = await bookFetch(auth, url, init)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+const json = (method: string, data: unknown): Send => ({ method, data })
+
+/** Every column route answers the book's columns afresh. */
+function call(auth: BookAuth, url: string, send?: Send): Promise<CustomColumnsData> {
+  return http<CustomColumnsData>({ ...send, url, params: bookParams(auth), token: auth.token })
 }
 
 export const fetchCustomColumns = (auth: BookAuth) => call(auth, '/api/bookkeeping/custom-columns')

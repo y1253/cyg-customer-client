@@ -1,17 +1,8 @@
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { useCurrency } from '@/hooks/useCurrency'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useCurrency } from '@/hooks/currency/useCurrency'
 import { useSetAccountCurrency } from '@/hooks/useSetAccountCurrency'
-import { money } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
 /**
@@ -60,17 +51,5 @@ export function AccountCurrency({ account, currency }: { account: string; curren
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-/** The amount before conversion, small under the converted one — e.g. "USD 1,234.56". */
-export function ForeignAmount({ currency, amount }: { currency?: string; amount?: number }) {
-  const { t } = useTranslation(['books', 'common'])
-  if (!currency || amount === undefined) return null
-  return (
-    <span className="mt-0.5 block text-[11px] leading-tight font-normal text-muted-foreground" title={t('currency.before')}>
-      <span className="mr-1">{currency}</span>
-      {money(amount)}
-    </span>
   )
 }

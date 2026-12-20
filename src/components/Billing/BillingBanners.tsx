@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { billingDate, count, money, type Subscription } from '@/api/billing'
 import { Button } from '@/components/ui/button'
-import { ChangeCardButton } from './ManagePlan'
+import { ChangeCardButton } from './ChangeCardButton'
 
 /**
  * 2026-11-25: the notes above every dashboard page of an OPEN account — a failed renewal

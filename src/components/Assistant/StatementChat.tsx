@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useSendStatementChat, useStatementChat } from '@/hooks/useAssistant'
+import { useSendStatementChat } from '@/hooks/assistant/useSendStatementChat'
+import { useStatementChat } from '@/hooks/assistant/useStatementChat'
 import { CallMeButton } from './CallMeButton'
 import { ChatPanel } from './ChatPanel'
 

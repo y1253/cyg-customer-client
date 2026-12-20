@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { fetchReports, REPORTS_KEY, type Period } from '@/api/bookkeeping'
+import { REPORTS_KEY } from '@/api/bookkeeping/book'
+import { fetchReports, type Period } from '@/api/bookkeeping/reports'
 import { useBook } from './useBook'
 
 /** Chart of accounts, income statement and balance sheet for a period. */

@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, Percent } from 'lucide-react'
-import type { LedgerTransaction, OneTimeSplitResult } from '@/api/bookkeeping'
+import type { LedgerTransaction } from '@/api/bookkeeping/ledger'
+import type { OneTimeSplitResult } from '@/api/bookkeeping/splits'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useApplySplitRule } from '@/hooks/useSplits'
+import { useApplySplitRule } from '@/hooks/splits/useApplySplitRule'
 import { useTax } from '@/hooks/useTax'
 import { cn } from '@/lib/utils'
 import { pickerUnits, type Unit } from './split-rule-units'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * step12 (2026-11-22, user's request): a ONE-TIME split from a ledger row — pick a split group or rule (A–Z), then
@@ -100,7 +102,7 @@ export function SplitRuleButton({ t }: { t: LedgerTransaction }) {
                 {tr('splitRule.allNameRows', { name })}
               </Button>
             )}
-            {apply.error && <p className="text-xs text-destructive">{apply.error.message}</p>}
+            <ErrorText error={apply.error} size="xs" />
           </div>
         ) : (
           <>

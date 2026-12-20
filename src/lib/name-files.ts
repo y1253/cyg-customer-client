@@ -1,5 +1,5 @@
 import type { Attachment, FileBucket, NameFolder } from '@/api/attachments'
-import type { Statement } from '@/api/bookkeeping'
+import type { Statement } from '@/api/bookkeeping/statements'
 import { groupByAccount } from '@/components/Bookkeeping/statement-folders'
 import i18n from '@/i18n'
 

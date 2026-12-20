@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useAttachmentActions } from '@/hooks/useAttachments'
+import { useAttachmentActions } from '@/hooks/attachments/useAttachmentActions'
 
 /**
  * 2026-11-11 (user's request): every file of the list we could not read or link, read again

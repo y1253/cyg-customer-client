@@ -25,20 +25,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import {
-  useBankConnections,
-  useBankFeedsEnabled,
-  useConnectBank,
-  useDisconnectBank,
-  useRefreshBank,
-} from '@/hooks/useBankFeeds'
+import { useBankConnections } from '@/hooks/bank-feeds/useBankConnections'
+import { useBankFeedsEnabled } from '@/hooks/bank-feeds/useBankFeedsEnabled'
+import { useConnectBank } from '@/hooks/bank-feeds/useConnectBank'
+import { useDisconnectBank } from '@/hooks/bank-feeds/useDisconnectBank'
+import { useRefreshBank } from '@/hooks/bank-feeds/useRefreshBank'
 import { money } from '@/lib/money'
 import { fmtDay } from '@/lib/period'
 import { useStatements } from '@/hooks/useStatements'
-import { useSubscription } from '@/hooks/useSubscription'
+import { useSubscription } from '@/hooks/subscription/useSubscription'
 import { startsByFolder } from './statement-folders'
 import { cn } from '@/lib/utils'
 import { BankStartDatesDialog } from './BankStartDatesDialog'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** "5 min ago", "yesterday", "Oct 3". */
 function ago(iso: string): string {
@@ -293,7 +292,7 @@ export function BankConnectionsCard({ className }: { className?: string }) {
         {connect.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
         {list.length ? t('bank.connectAnother') : t('bank.connect')}
       </Button>
-      {error && <p className="mt-2 text-sm text-destructive">{error.message}</p>}
+      <ErrorText error={error} className="mt-2" />
 
       <BankStartDatesDialog connection={dialogFor} onClose={closeDates} />
 

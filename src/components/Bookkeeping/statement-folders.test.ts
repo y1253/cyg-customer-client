@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Statement } from '@/api/bookkeeping'
+import type { Statement } from '@/api/bookkeeping/statements'
 import { balanceLine, folderOf, groupByAccount, startsByFolder } from './statement-folders'
 
 const s = (id: number, extra: Partial<Statement>): Statement => ({

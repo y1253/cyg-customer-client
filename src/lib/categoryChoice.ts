@@ -1,4 +1,5 @@
-import type { AccountType, ChartAccount } from '@/api/bookkeeping'
+import type { ChartAccount } from '@/api/bookkeeping/accounts'
+import type { AccountType } from '@/api/bookkeeping/reports'
 import type { useCreateAccount } from '@/hooks/useCreateAccount'
 import i18n from '@/i18n'
 

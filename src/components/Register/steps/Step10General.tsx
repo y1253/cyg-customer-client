@@ -1,9 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 import type { FormData } from '../types';
-
-const TEXTAREA_CLASS =
-  "flex min-h-[72px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground resize-none";
+import { TEXTAREA_CLASS } from "./field-classes";
+import { YesNoChoice } from "./YesNoChoice";
 
 interface Props {
   data: FormData;
@@ -52,36 +50,11 @@ export function Step10General({ data, onChange }: Props) {
         CANADIAN_DOC_RULES.map((rule) => (
           <div key={rule.enabledKey} className="flex flex-col gap-3">
             <p className="text-sm font-medium text-foreground">{t(`general.${rule.id}`)}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => onChange({ [rule.enabledKey]: true } as Partial<FormData>)}
-                className={cn(
-                  "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-                  data[rule.enabledKey] === true
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-                )}
-              >
-                <span className="text-2xl">✓</span>
-                {t("common:actions.yes")}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  onChange({ [rule.enabledKey]: false, [rule.noteKey]: "" } as Partial<FormData>)
-                }
-                className={cn(
-                  "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-                  data[rule.enabledKey] === false
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-                )}
-              >
-                <span className="text-2xl">✕</span>
-                {t("common:actions.no")}
-              </button>
-            </div>
+            <YesNoChoice
+              value={data[rule.enabledKey] as boolean | null}
+              onYes={() => onChange({ [rule.enabledKey]: true } as Partial<FormData>)}
+              onNo={() => onChange({ [rule.enabledKey]: false, [rule.noteKey]: "" } as Partial<FormData>)}
+            />
 
             {data[rule.enabledKey] === true && (
               <div className="pl-1">

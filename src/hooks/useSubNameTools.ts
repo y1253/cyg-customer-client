@@ -1,6 +1,6 @@
-import type { LedgerName } from '@/api/bookkeeping'
+import type { LedgerName } from '@/api/bookkeeping/names'
 import { useNames } from './useNames'
-import { useSubNames } from './useSplits'
+import { useSubNames } from '@/hooks/splits/useSubNames'
 import { useTax } from './useTax'
 
 /** A name's group as the Names tab shows it: its own, else the one its category gives. */

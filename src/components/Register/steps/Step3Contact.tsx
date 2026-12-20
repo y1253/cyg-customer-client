@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatPhone } from '@/lib/utils';
 import type { FormData } from '../types';
+import { ErrorText } from '@/components/common/ErrorText'
 
 interface Props {
   data: FormData;
@@ -38,7 +39,7 @@ export function Step3Contact({ data, onChange }: Props) {
             placeholder={t('contact.emailPlaceholder')}
           />
           {data.privateEmail && !data.privateEmail.includes('@') && (
-            <p className="text-xs text-destructive">{t('contact.emailInvalid')}</p>
+            <ErrorText size="xs">{t('contact.emailInvalid')}</ErrorText>
           )}
         </div>
 

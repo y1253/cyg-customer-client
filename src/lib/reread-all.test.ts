@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rereadableFile } from '@/api/attachments'
-import { rereadable, type Statement } from '@/api/bookkeeping'
+import { rereadable, type Statement } from '@/api/bookkeeping/statements'
 
 const st = (over: Partial<Statement>) => ({ status: 'DONE', source: 'UPLOAD', problem: null, ...over }) as Statement
 

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Mail, ShieldCheck } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
-import { CodeInput, ResendButton } from '@/components/Auth/CodeInput'
+import { CodeInput } from '@/components/Auth/CodeInput'
+import { ResendButton } from '@/components/Auth/ResendButton'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useCountdown } from '@/hooks/useCountdown'
-import { useSendPortalCode, useVerifyPortalCode } from '@/hooks/usePortal'
+import { useSendPortalCode } from '@/hooks/portal/useSendPortalCode'
+import { useVerifyPortalCode } from '@/hooks/portal/useVerifyPortalCode'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * The email-code gate in front of Communications and Links. Step 1 sends the code,
@@ -67,7 +70,7 @@ export function UnlockGate() {
               {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               {send.isPending ? t('common:actions.sending') : t('unlock.emailMe')}
             </Button>
-            {send.error && <p className="text-center text-sm text-destructive">{send.error.message}</p>}
+            <ErrorText error={send.error} className="text-center" />
           </>
         ) : (
           <form
@@ -97,8 +100,8 @@ export function UnlockGate() {
             <Button type="submit" size="lg" disabled={code.length !== 6 || verify.isPending || expired}>
               {verify.isPending ? t('unlock.checking') : t('common:actions.open')}
             </Button>
-            {verify.error && <p className="text-center text-sm text-destructive">{verify.error.message}</p>}
-            {send.error && <p className="text-center text-sm text-destructive">{send.error.message}</p>}
+            <ErrorText error={verify.error} className="text-center" />
+            <ErrorText error={send.error} className="text-center" />
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className={expired ? 'font-medium text-destructive' : undefined}>
                 {expired

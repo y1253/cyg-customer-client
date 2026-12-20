@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { setAccountCurrency } from '@/api/bookkeeping'
+import { setAccountCurrency } from '@/api/bookkeeping/accounts'
 import { useBook } from './useBook'
 import { useInvalidateBookkeeping } from './useInvalidateBookkeeping'
 

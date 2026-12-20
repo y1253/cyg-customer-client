@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useMutation } from '@tanstack/react-query'
-import { requestPhoneCode, verifyPhoneCode } from '@/api/customerAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/context/AuthContext'
+import { useRequestPhoneCode } from '@/hooks/auth/useRequestPhoneCode'
+import { useVerifyPhoneCode } from '@/hooks/auth/useVerifyPhoneCode'
 import { useCountdown } from '@/hooks/useCountdown'
 import { useTurnstile } from '@/hooks/useTurnstile'
 import { SUBMIT_CLASS } from './AuthLayout'
-import { CodeInput, ResendButton } from './CodeInput'
+import { CodeInput } from './CodeInput'
+import { ResendButton } from './ResendButton'
 
 /**
  * step12c: log in with a code texted to the phone on the account — the only way in for an
@@ -25,16 +26,14 @@ export function PhoneLoginForm({ onDone }: { onDone: () => void }) {
   const [formError, setFormError] = useState<string | null>(null)
   const countdown = useCountdown()
 
-  const request = useMutation({
-    mutationFn: (number: string) => requestPhoneCode(number, human.token),
+  const request = useRequestPhoneCode({
     onSuccess: (out) => {
       setSentTo(out.phone)
       countdown.restart()
     },
     onSettled: human.consume,
   })
-  const verify = useMutation({
-    mutationFn: () => verifyPhoneCode(sentTo!, code),
+  const verify = useVerifyPhoneCode({
     onSuccess: (result) => {
       setSession(result)
       onDone()
@@ -46,7 +45,7 @@ export function PhoneLoginForm({ onDone }: { onDone: () => void }) {
     if (phone.replace(/\D/g, '').length < 10) return setFormError(t('errors.enterPhone'))
     if (human.required && !human.token) return setFormError(human.pendingMessage)
     setFormError(null)
-    request.mutate(phone.trim())
+    request.mutate({ phone: phone.trim(), turnstileToken: human.token })
   }
 
   if (sentTo) {
@@ -54,7 +53,7 @@ export function PhoneLoginForm({ onDone }: { onDone: () => void }) {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (code.length === 6) verify.mutate()
+          if (code.length === 6) verify.mutate({ phone: sentTo, code })
         }}
         noValidate
         className="flex flex-col gap-4"

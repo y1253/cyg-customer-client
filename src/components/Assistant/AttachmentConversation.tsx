@@ -1,7 +1,7 @@
 import { Loader2, MessagesSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAttachmentMessages } from '@/hooks/useAssistant'
-import { ChatBubble } from './ChatPanel'
+import { useAttachmentMessages } from '@/hooks/assistant/useAttachmentMessages'
+import { ChatBubble } from './ChatBubble'
 
 /**
  * step11b: every AI message linked to one attachment, whatever channel it was on — the text

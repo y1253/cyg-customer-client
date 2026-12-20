@@ -1,4 +1,4 @@
-import { errorFrom, fetchWithAuth } from './client'
+import { http } from './client'
 
 /** 2026-12-11: how the customer talks — this computer's mic (default) or a phone call we place. */
 export type LiveVoice = 'WEB' | 'PHONE'
@@ -11,17 +11,11 @@ export async function startLiveSession(
   token: string,
   input: { sdp?: string; bookId?: number; voice?: LiveVoice },
 ): Promise<{ sessionId: number; sdp: string | null }> {
-  const res = await fetchWithAuth(token, '/api/live/sessions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<{ sessionId: number; sdp: string | null }>
+  return http({ method: 'POST', data: input, url: '/api/live/sessions', token })
 }
 
 export async function stopLiveSession(token: string, id: number): Promise<void> {
-  await fetchWithAuth(token, `/api/live/sessions/${id}/stop`, { method: 'POST' }).catch(() => undefined)
+  await http({ method: 'POST', url: `/api/live/sessions/${id}/stop`, token }).catch(() => undefined)
 }
 
 /** 2026-12-09: a screen recording from the bug button (no AI) — stopped with `stopLiveSession`. */
@@ -37,11 +31,5 @@ export async function startRecording(
     lang?: 'en' | 'fr'
   },
 ): Promise<{ sessionId: number; maxMinutes: number }> {
-  const res = await fetchWithAuth(token, '/api/live/sessions/record', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<{ sessionId: number; maxMinutes: number }>
+  return http({ method: 'POST', data: input, url: '/api/live/sessions/record', token })
 }

@@ -1,4 +1,4 @@
-import { errorFrom, fetchWithAuth } from './client'
+import { http, openInNewTab } from './client'
 
 /** Shown as Submitted (OPEN), Viewed, Planned, Complete (DONE), Declined. */
 export type FeatureStatus = 'OPEN' | 'VIEWED' | 'PLANNED' | 'DONE' | 'DECLINED'
@@ -58,9 +58,7 @@ export type RequestFile = { id: number; filename: string; mimeType: string; size
 export type RequestVideo = { id: number; status: 'PROCESSING' | 'DONE' | 'FAILED' }
 
 export async function fetchFeatureRequests(token: string): Promise<FeatureRequest[]> {
-  const res = await fetchWithAuth(token, '/api/feature-requests')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<FeatureRequest[]>
+  return http<FeatureRequest[]>({ url: '/api/feature-requests', token })
 }
 
 /**
@@ -77,9 +75,7 @@ export async function createFeatureRequest(
   if (input.request) form.append('request', input.request)
   if (input.type) form.append('type', input.type)
   for (const f of files) form.append('files', f, f.name)
-  const res = await fetchWithAuth(token, '/api/feature-requests', { method: 'POST', body: form })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<FeatureRequest>
+  return http<FeatureRequest>({ method: 'POST', data: form, url: '/api/feature-requests', token })
 }
 
 /**
@@ -87,9 +83,7 @@ export async function createFeatureRequest(
  * them from it (the others keep it).
  */
 export async function deleteFeatureRequest(token: string, id: number): Promise<{ deleted: 'REQUEST' | 'LINK' }> {
-  const res = await fetchWithAuth(token, `/api/feature-requests/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<{ deleted: 'REQUEST' | 'LINK' }>
+  return http<{ deleted: 'REQUEST' | 'LINK' }>({ method: 'DELETE', url: `/api/feature-requests/${id}`, token })
 }
 
 /** 2026-12-13: how they hear about this request's status — null = back to their account's choice. */
@@ -98,51 +92,37 @@ export async function setRequestContact(
   id: number,
   method: RequestContactMethod | null,
 ): Promise<FeatureRequest> {
-  const res = await fetchWithAuth(token, `/api/feature-requests/${id}/contact`, {
+  return http<FeatureRequest>({
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ method }),
+    data: { method },
+    url: `/api/feature-requests/${id}/contact`,
+    token,
   })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<FeatureRequest>
 }
 
 /** A 30-minute URL that plays one of their own videos (a `<video>` sends no auth header). */
 export async function fetchRequestVideoUrl(token: string, videoId: number): Promise<string> {
-  const res = await fetchWithAuth(token, `/api/feature-requests/videos/${videoId}/link`)
-  if (!res.ok) throw await errorFrom(res)
-  return ((await res.json()) as { url: string }).url
+  return (await http<{ url: string }>({ url: `/api/feature-requests/videos/${videoId}/link`, token })).url
 }
 
 /** 2026-12-13: more files on a request they asked (at most 10 in all). */
 export async function addRequestFiles(token: string, requestId: number, files: File[]): Promise<FeatureRequest> {
   const form = new FormData()
   for (const f of files) form.append('files', f, f.name)
-  const res = await fetchWithAuth(token, `/api/feature-requests/${requestId}/attachments`, {
+  return http<FeatureRequest>({
     method: 'POST',
-    body: form,
+    data: form,
+    url: `/api/feature-requests/${requestId}/attachments`,
+    token,
   })
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<FeatureRequest>
 }
 
 /** 2026-12-13: remove one of their files. */
 export async function deleteRequestFile(token: string, fileId: number): Promise<void> {
-  const res = await fetchWithAuth(token, `/api/feature-requests/attachments/${fileId}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
+  await http({ method: 'DELETE', url: `/api/feature-requests/attachments/${fileId}`, token })
 }
 
 /** 2026-12-13: open one of their files in a new tab (fetched with their token, shown as a blob). */
 export async function openRequestFile(token: string, fileId: number): Promise<void> {
-  // Open the tab synchronously, inside the click, or popup blockers eat it.
-  const tab = window.open('', '_blank')
-  const res = await fetchWithAuth(token, `/api/feature-requests/attachments/${fileId}`)
-  if (!res.ok) {
-    tab?.close()
-    throw await errorFrom(res)
-  }
-  const url = URL.createObjectURL(await res.blob())
-  if (tab) tab.location.href = url
-  else window.location.href = url
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return openInNewTab({ url: `/api/feature-requests/attachments/${fileId}`, token })
 }

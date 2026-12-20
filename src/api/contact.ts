@@ -1,3 +1,5 @@
+import { ApiError, http } from './client'
+
 export type ContactValues = {
   firstName: string
   lastName: string
@@ -18,19 +20,13 @@ const FALLBACK = 'Oops! Something went wrong while submitting the form.'
  * for a 429/503, the first validation message for a 400, otherwise a generic line.
  */
 export async function submitContact(values: ContactValues): Promise<void> {
-  let res: Response
   try {
-    res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    })
-  } catch {
-    throw new Error(FALLBACK)
+    await http({ method: 'POST', url: '/api/contact', data: values, anonymous: true })
+  } catch (e) {
+    // No answer, or a 5xx other than 503 (`ApiError.body` is null then): the generic line.
+    if (!(e instanceof ApiError) || e.status === 0) throw new Error(FALLBACK)
+    const body = e.body as { message?: string | string[] } | null
+    const message = Array.isArray(body?.message) ? body.message[0] : body?.message
+    throw new Error(message ?? FALLBACK)
   }
-  if (res.ok) return
-
-  const body = (await res.json().catch(() => null)) as { message?: string | string[] } | null
-  const message = Array.isArray(body?.message) ? body.message[0] : body?.message
-  throw new Error(res.status < 500 || res.status === 503 ? (message ?? FALLBACK) : FALLBACK)
 }

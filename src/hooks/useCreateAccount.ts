@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ACCOUNTS_KEY, createAccount, REPORTS_KEY, type AccountType } from '@/api/bookkeeping'
+import { createAccount } from '@/api/bookkeeping/accounts'
+import { ACCOUNTS_KEY, REPORTS_KEY } from '@/api/bookkeeping/book'
+import type { AccountType } from '@/api/bookkeeping/reports'
 import { useBook } from './useBook'
 
 /** A category of the customer's own; the category list and the chart of accounts refetch. */

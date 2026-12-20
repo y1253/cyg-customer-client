@@ -1,5 +1,5 @@
 import i18n from '@/i18n'
-import { errorFrom, fetchWithAuth } from './client'
+import { ApiError, http, isNetworkError } from './client'
 import { INTERNAL_API } from './registrations'
 
 /**
@@ -17,37 +17,27 @@ export class PortalLockedError extends Error {
   }
 }
 
-async function call<T>(
-  token: string,
-  path: string,
-  unlock: string | null,
-  init: RequestInit = {},
-): Promise<T> {
-  let res: Response
+type Send = { method: string; data?: unknown }
+
+async function call<T>(token: string, path: string, unlock: string | null, send?: Send): Promise<T> {
   try {
-    res = await fetchWithAuth(token, `${base}${path}`, {
-      ...init,
-      headers: {
-        ...init.headers,
-        ...(unlock ? { 'X-Portal-Token': unlock } : {}),
-      },
+    return await http<T>({
+      ...send,
+      url: `${base}${path}`,
+      token,
+      headers: unlock ? { 'X-Portal-Token': unlock } : undefined,
     })
-  } catch {
-    throw new Error(i18n.t('portal:api.unreachable'))
+  } catch (e) {
+    // No answer at all (offline, proxy): say so in this page's words.
+    if (isNetworkError(e)) throw new Error(i18n.t('portal:api.unreachable'))
+    if (e instanceof ApiError && e.status === 403 && (e.body as { code?: string } | null)?.code === 'portal_locked') {
+      throw new PortalLockedError()
+    }
+    throw e
   }
-  if (res.status === 403) {
-    const body = (await res.clone().json().catch(() => null)) as { code?: string } | null
-    if (body?.code === 'portal_locked') throw new PortalLockedError()
-  }
-  if (!res.ok) throw await errorFrom(res)
-  return (await res.json()) as T
 }
 
-const post = (body?: unknown): RequestInit => ({
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  ...(body !== undefined && { body: JSON.stringify(body) }),
-})
+const post = (data?: unknown): Send => (data === undefined ? { method: 'POST' } : { method: 'POST', data })
 
 const qs = (params: Record<string, string | number | undefined | null>) => {
   const q = new URLSearchParams()

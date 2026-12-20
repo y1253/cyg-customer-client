@@ -1,5 +1,5 @@
 import { currentLocale } from '@/i18n'
-import { errorFrom, fetchWithAuth } from './client'
+import { http } from './client'
 
 /**
  * 2026-11-25: the $19.99/month subscription (it replaced pay-per-Generate). One plan per
@@ -109,53 +109,42 @@ export type Subscription = {
   transactions: BillingTransaction[]
 }
 
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-})
-
-async function ok<T>(res: Response): Promise<T> {
-  if (!res.ok) throw await errorFrom(res)
-  return res.json() as Promise<T>
-}
-
 export async function fetchBillingConfig(token: string): Promise<BillingConfig> {
-  return ok(await fetchWithAuth(token, '/api/billing/config'))
+  return http({ url: '/api/billing/config', token })
 }
 
 export async function fetchSubscription(token: string): Promise<Subscription> {
-  return ok(await fetchWithAuth(token, '/api/billing/subscription'))
+  return http({ url: '/api/billing/subscription', token })
 }
 
 /** The plan's first payment, to confirm in the Payment Element (409 when already active). */
 export async function startSubscription(token: string): Promise<{ clientSecret: string }> {
-  return ok(await fetchWithAuth(token, '/api/billing/subscribe', { method: 'POST' }))
+  return http({ method: 'POST', url: '/api/billing/subscribe', token })
 }
 
 /** Re-read from Stripe now (right after a payment or a card was confirmed). */
 export async function refreshSubscription(token: string): Promise<Subscription> {
-  return ok(await fetchWithAuth(token, '/api/billing/subscription/refresh', { method: 'POST' }))
+  return http({ method: 'POST', url: '/api/billing/subscription/refresh', token })
 }
 
 /** Cancel at the end of the paid cycle (the plan stays open until then). */
 export async function cancelSubscription(token: string): Promise<Subscription> {
-  return ok(await fetchWithAuth(token, '/api/billing/cancel', { method: 'POST' }))
+  return http({ method: 'POST', url: '/api/billing/cancel', token })
 }
 
 /** Keep the plan after a cancel, before the cycle ends. */
 export async function resumeSubscription(token: string): Promise<Subscription> {
-  return ok(await fetchWithAuth(token, '/api/billing/resume', { method: 'POST' }))
+  return http({ method: 'POST', url: '/api/billing/resume', token })
 }
 
 /** A SetupIntent for the Change card form. */
 export async function startCardUpdate(token: string): Promise<{ clientSecret: string }> {
-  return ok(await fetchWithAuth(token, '/api/billing/card', { method: 'POST' }))
+  return http({ method: 'POST', url: '/api/billing/card', token })
 }
 
 /** The card just saved becomes the one renewals charge. */
 export async function setDefaultCard(token: string, paymentMethodId: string): Promise<Subscription> {
-  return ok(await fetchWithAuth(token, '/api/billing/card/default', json('POST', { paymentMethodId })))
+  return http({ method: 'POST', data: { paymentMethodId }, url: '/api/billing/card/default', token })
 }
 
 /** A free-subscription promo code: N months free, or free forever. No card needed. */
@@ -163,7 +152,7 @@ export async function redeemPromo(
   token: string,
   promoCode: string,
 ): Promise<{ freeUntil: string | null; freeForever: boolean }> {
-  return ok(await fetchWithAuth(token, '/api/billing/redeem', json('POST', { promoCode })))
+  return http({ method: 'POST', data: { promoCode }, url: '/api/billing/redeem', token })
 }
 
 /** "$19.99" in the price's own currency. */

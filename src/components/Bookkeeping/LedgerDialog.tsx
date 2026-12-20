@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import type { Period, Statement } from '@/api/bookkeeping'
+import type { Period } from '@/api/bookkeeping/reports'
+import type { Statement } from '@/api/bookkeeping/statements'
 import type { SortState } from '@/lib/table-sort'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { LedgerTable } from './LedgerTable'
+import { LedgerTable } from './Ledger/LedgerTable'
 
 const NO_RANGE: Period = { from: null, to: null }
 

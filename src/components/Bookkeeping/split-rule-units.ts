@@ -1,4 +1,4 @@
-import { rateLabel, type TaxAgency } from '@/api/bookkeeping'
+import { rateLabel, type TaxAgency } from '@/api/bookkeeping/tax'
 import i18n from '@/i18n'
 import { sortByLabel } from '@/lib/sort'
 

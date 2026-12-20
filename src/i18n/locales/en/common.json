@@ -11,6 +11,12 @@
     "frShort": "FR",
     "enShort": "EN"
   },
+  "routeError": {
+    "title": "Something went wrong",
+    "text": "This page could not be shown. Reload it, or go back to the home page.",
+    "reload": "Reload",
+    "home": "Home page"
+  },
   "unknown": "Unknown",
   "duration": {
     "minSec": "{{m}}m {{s}}s",

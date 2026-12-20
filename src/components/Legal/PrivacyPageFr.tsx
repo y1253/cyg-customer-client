@@ -1,4 +1,6 @@
-import { LegalContact, LegalList, LegalSection } from './LegalLayout'
+import { LegalContact } from './LegalContact'
+import { LegalList } from './LegalList'
+import { LegalSection } from './LegalSection'
 
 // The French text of the privacy policy (Quebec's Charter of the French language). Keep it
 // in step with PrivacyPageEn in PrivacyPage.tsx — the two say the same thing.

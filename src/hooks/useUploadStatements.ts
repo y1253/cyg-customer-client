@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { STATEMENTS_KEY, UPLOAD_BATCH, uploadStatements } from '@/api/bookkeeping'
+import { STATEMENTS_KEY } from '@/api/bookkeeping/book'
+import { UPLOAD_BATCH, uploadStatements } from '@/api/bookkeeping/statements'
 import { useBook } from './useBook'
 
 /**

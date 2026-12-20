@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import type { AccountType, Reports } from '@/api/bookkeeping'
-import { useRenameAccount } from '@/hooks/useMerge'
+import type { AccountType, Reports } from '@/api/bookkeeping/reports'
+import { useRenameAccount } from '@/hooks/names/useRenameAccount'
 import { useMoveAccount } from '@/hooks/useMoveAccount'
 import { periodLabel } from '@/lib/period'
 import { useAccountMerge } from './AccountMerge'
 import { BY_NAME, type LedgerScope } from './ledger-scope'
-import { ReportCard, ReportRow, ReportSection, UncategorizedNote } from './ReportParts'
+import { ReportCard } from './ReportParts/ReportCard'
+import { ReportRow } from './ReportParts/ReportRow'
+import { ReportSection } from './ReportParts/ReportSection'
+import { UncategorizedNote } from './ReportParts/UncategorizedNote'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * Income − expenses = net income, for the period. Hover a line for its total per name;
@@ -57,8 +61,8 @@ export function IncomeStatement({ reports, onOpen }: { reports: Reports; onOpen?
             : 'mt-2 rounded-lg border-0 bg-red-50 px-3 py-2.5 text-base text-red-700'
         }
       />
-      {move.error && <p className="mt-4 text-sm text-destructive">{move.error.message}</p>}
-      {merge.error && <p className="mt-4 text-sm text-destructive">{merge.error.message}</p>}
+      <ErrorText error={move.error} className="mt-4" />
+      <ErrorText error={merge.error} className="mt-4" />
       {merge.dialog}
     </ReportCard>
   )

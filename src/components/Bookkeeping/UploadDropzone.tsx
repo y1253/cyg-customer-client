@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { CheckCircle2, FileUp, Loader2 } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
-import { MAX_STATEMENT_BYTES } from '@/api/bookkeeping'
+import { MAX_STATEMENT_BYTES } from '@/api/bookkeeping/statements'
 import { Progress } from '@/components/ui/progress'
 import { useUploadStatements } from '@/hooks/useUploadStatements'
 import { cn } from '@/lib/utils'

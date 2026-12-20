@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { ACCOUNTS_KEY, fetchAccounts } from '@/api/bookkeeping'
+import { fetchAccounts } from '@/api/bookkeeping/accounts'
+import { ACCOUNTS_KEY } from '@/api/bookkeeping/book'
 import { useBook } from './useBook'
 
 /** The fixed chart of accounts plus the customer's own categories. */

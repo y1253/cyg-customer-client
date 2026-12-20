@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ACCOUNTS_KEY, NAMES_KEY, REPORTS_KEY, setAccountType, type AccountType } from '@/api/bookkeeping'
+import { setAccountType } from '@/api/bookkeeping/accounts'
+import { ACCOUNTS_KEY, NAMES_KEY, REPORTS_KEY } from '@/api/bookkeeping/book'
+import type { AccountType } from '@/api/bookkeeping/reports'
 import { useBook } from './useBook'
 
 /**

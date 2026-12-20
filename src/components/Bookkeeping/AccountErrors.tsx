@@ -1,6 +1,6 @@
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { StatementProblemKind } from '@/api/bookkeeping'
+import type { StatementProblemKind } from '@/api/bookkeeping/statements'
 import { cn } from '@/lib/utils'
 
 /** One open statement error as an account lists it: which statement, and what is wrong. */

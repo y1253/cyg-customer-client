@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
-import type { Period } from '@/api/bookkeeping'
+import type { Period } from '@/api/bookkeeping/reports'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** Local calendar date → YYYY-MM-DD (never via toISOString, which shifts to UTC). */
 const iso = (d: Date) =>
@@ -76,7 +77,7 @@ export function ReportPeriod({ value, onChange }: { value: Period; onChange: (p:
           )
         })}
       </div>
-      {invalid && <p className="text-sm text-destructive lg:ml-auto">{t('period.invalid')}</p>}
+      {invalid && <ErrorText className="lg:ml-auto">{t('period.invalid')}</ErrorText>}
     </div>
   )
 }

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Mic, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { transcribeDictation } from '@/api/assistant'
 import { Button } from '@/components/ui/button'
-import { useBook } from '@/hooks/useBook'
+import { useTranscribeDictation } from '@/hooks/assistant/useTranscribeDictation'
 import { startLiveTranscription, type LiveTranscriber } from '@/lib/speech-recognition'
 import {
   MAX_RECORDING_SEC,
@@ -40,7 +39,7 @@ export function DictateButton({
   autoStart?: boolean
 }) {
   const { t } = useTranslation(['assistant', 'common'])
-  const book = useBook()
+  const transcribe = useTranscribeDictation()
   const [phase, setPhase] = useState<'idle' | 'recording' | 'working'>('idle')
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -100,7 +99,7 @@ export function DictateButton({
     setPhase('working')
     const heard = liveTextRef.current.trim()
     try {
-      const { text } = await transcribeDictation(book.auth, blob, filename)
+      const { text } = await transcribe(blob, filename)
       const final = text.trim()
       if (final) onText(final)
       else if (heard) onText(heard)

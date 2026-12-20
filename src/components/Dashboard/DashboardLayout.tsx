@@ -1,118 +1,24 @@
 import { useEffect } from 'react'
-import { Loader2, LogOut, Menu } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { SUBSCRIPTION_KEY } from '@/api/billing'
 import { setSubscriptionRequiredHandler } from '@/api/client'
-import { displayName } from '@/api/customerAuth'
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BillingBanners } from '@/components/Billing/BillingBanners'
-import { DocumentsButton } from '@/components/Assistant/DocumentsButton'
+import { DocumentsButton } from '@/components/Assistant/DocumentsButton/DocumentsButton'
 import { ReportButton } from '@/components/Requests/ReportButton'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { FloatingChat } from '@/components/Assistant/FloatingChat'
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { useAuth } from '@/context/AuthContext'
-import { useAssistantEnabled } from '@/hooks/useAssistant'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useLiveRefresh } from '@/hooks/useLiveRefresh'
-import { useSubscription } from '@/hooks/useSubscription'
+import { useSubscription } from '@/hooks/subscription/useSubscription'
 import { cn } from '@/lib/utils'
-import { ACCOUNT_ITEM, SUBSCRIBE_ITEM, visibleModules, type NavItem } from './nav'
+import { Spinner } from '@/components/common/Spinner'
+import { SidebarContent } from './SidebarContent'
 
 /** The pages a LOCKED account can still open (2026-11-25); everything else goes to Subscribe. */
 const OPEN_WHILE_LOCKED = ['/dashboard/subscribe', '/dashboard/account']
-
-function NavRow({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
-  const { t } = useTranslation(['dashboard', 'common'])
-  const Icon = item.icon
-  return (
-    <NavLink
-      to={item.to}
-      end={item.end}
-      onClick={onNavigate}
-      className={({ isActive }) =>
-        cn(
-          'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-          isActive
-            ? 'bg-white/10 text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-light'
-            : 'text-white/70 hover:bg-white/5 hover:text-white',
-        )
-      }
-    >
-      <Icon className="size-[18px] shrink-0" />
-      <span className="min-w-0 truncate">{t(item.labelKey)}</span>
-    </NavLink>
-  )
-}
-
-/**
- * Logo, modules, and the signed-in customer — shared by the desktop rail and the mobile sheet.
- * `plan` (2026-11-25): locked = only Subscribe, My account and Log out; no modules at all
- * while it is not known yet (no flash of either list).
- */
-function SidebarContent({ inSheet = false, plan }: { inSheet?: boolean; plan: 'loading' | 'open' | 'locked' }) {
-  const { t } = useTranslation(['dashboard', 'common'])
-  const { customer, logout } = useAuth()
-  const navigate = useNavigate()
-  const assistant = useAssistantEnabled(plan === 'open')
-  // In the mobile sheet a link also closes the sheet.
-  const row = (item: NavItem) =>
-    inSheet ? (
-      <SheetClose key={item.labelKey} render={<div />} className="block">
-        <NavRow item={item} />
-      </SheetClose>
-    ) : (
-      <NavRow key={item.labelKey} item={item} />
-    )
-
-  return (
-    <div className="flex h-full flex-col">
-      <Link to="/" className="px-5 pt-6 pb-8" aria-label={t('common:nav.home')}>
-        <img src="/site/logo.png" alt="CYG Finance" className="h-10 w-auto brightness-0 invert" />
-      </Link>
-      <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[2px] text-white/40">
-        {t('nav.services')}
-      </p>
-      <nav className="flex flex-col gap-1 px-3">
-        {plan === 'open' ? visibleModules(assistant).map(row) : plan === 'locked' && row(SUBSCRIBE_ITEM)}
-      </nav>
-      <div className="mt-auto flex flex-col gap-1 border-t border-white/10 px-3 py-4">
-        <LanguageSwitch tone="dark" className="mb-2 ml-3 self-start" />
-        {row(ACCOUNT_ITEM)}
-        <button
-          type="button"
-          onClick={() => {
-            navigate('/', { replace: true })
-            logout()
-          }}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <LogOut className="size-[18px]" /> {t('common:actions.logOut')}
-        </button>
-        {customer && (
-          <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-3">
-            {customer.avatarUrl ? (
-              <img
-                src={customer.avatarUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="size-9 rounded-full object-cover"
-              />
-            ) : (
-              <span className="flex size-9 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">
-                {displayName(customer).charAt(0).toUpperCase()}
-              </span>
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{displayName(customer)}</p>
-              <p className="truncate text-xs text-white/50">{customer.email ?? customer.phone}</p>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
 /**
  * The signed-in customer's app shell: a navy rail (the site's hero colour) with the
@@ -177,7 +83,7 @@ export function DashboardLayout() {
         <div className={cn('mx-auto px-4 py-8 sm:px-8 lg:py-10', wide ? 'max-w-[110rem]' : 'max-w-6xl')}>
           {!known ? (
             <div className="flex justify-center py-24">
-              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              <Spinner size="lg" />
             </div>
           ) : (
             <>

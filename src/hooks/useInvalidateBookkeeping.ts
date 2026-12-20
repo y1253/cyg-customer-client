@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { AI_SCHEDULES_KEY } from '@/api/schedules'
-import { ATTACHMENTS_KEY, NAMES_KEY, PRODUCTS_KEY, REPORTS_KEY, STATEMENTS_KEY, TAX_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping'
+import { ATTACHMENTS_KEY, NAMES_KEY, PRODUCTS_KEY, REPORTS_KEY, STATEMENTS_KEY, TAX_KEY, TRANSACTIONS_KEY } from '@/api/bookkeeping/book'
 
 /** Tax and Generate change everything the page shows: refetch it all. */
 export function useInvalidateBookkeeping() {

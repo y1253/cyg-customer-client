@@ -1,5 +1,5 @@
-import { bookFetch, type BookAuth } from './bookkeeping'
-import { errorFrom } from './client'
+import type { BookAuth } from './bookkeeping/book'
+import { bookParams, http } from './client'
 
 export const BANK_FEEDS_KEY = ['bank-feeds'] as const
 export const BANK_FEEDS_CONFIG_KEY = ['bank-feeds', 'config'] as const
@@ -45,23 +45,12 @@ export type BankConnection = {
 
 export type StartDate = { id: number; startDate: string | null }
 
-const json = (method: string, body?: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: body === undefined ? undefined : JSON.stringify(body),
-})
-
-async function ok<T>(res: Response): Promise<T> {
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
-}
-
 export async function fetchBankFeedsConfig(auth: BookAuth): Promise<{ enabled: boolean }> {
-  return ok(await bookFetch(auth, '/api/bank-feeds/config'))
+  return http({ url: '/api/bank-feeds/config', params: bookParams(auth), token: auth.token })
 }
 
 export async function fetchBankConnections(auth: BookAuth): Promise<BankConnection[]> {
-  return ok(await bookFetch(auth, '/api/bank-feeds'))
+  return http({ url: '/api/bank-feeds', params: bookParams(auth), token: auth.token })
 }
 
 /**
@@ -72,27 +61,48 @@ export async function createLinkToken(auth: BookAuth, itemId?: number, chooseAcc
   const url = itemId
     ? `/api/bank-feeds/link-token?itemId=${itemId}${chooseAccounts ? '&accounts=1' : ''}`
     : '/api/bank-feeds/link-token'
-  const res = await ok<{ linkToken: string }>(await bookFetch(auth, url, json('POST')))
+  const res = await http<{ linkToken: string }>({ method: 'POST', url, params: bookParams(auth), token: auth.token })
   return res.linkToken
 }
 
 export async function exchangePublicToken(auth: BookAuth, publicToken: string): Promise<BankConnection> {
-  return ok(await bookFetch(auth, '/api/bank-feeds/exchange', json('POST', { publicToken })))
+  return http({
+    method: 'POST',
+    data: { publicToken },
+    url: '/api/bank-feeds/exchange',
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function markReconnected(auth: BookAuth, id: number): Promise<BankConnection> {
-  return ok(await bookFetch(auth, `/api/bank-feeds/${id}/reconnected`, json('POST')))
+  return http({
+    method: 'POST',
+    url: `/api/bank-feeds/${id}/reconnected`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function saveStartDates(auth: BookAuth, id: number, accounts: StartDate[]): Promise<BankConnection> {
-  return ok(await bookFetch(auth, `/api/bank-feeds/${id}/accounts`, json('PUT', { accounts })))
+  return http({
+    method: 'PUT',
+    data: { accounts },
+    url: `/api/bank-feeds/${id}/accounts`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function refreshBankConnection(auth: BookAuth, id: number): Promise<BankConnection> {
-  return ok(await bookFetch(auth, `/api/bank-feeds/${id}/sync`, json('POST')))
+  return http({
+    method: 'POST',
+    url: `/api/bank-feeds/${id}/sync`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function removeBankConnection(auth: BookAuth, id: number): Promise<void> {
-  const res = await bookFetch(auth, `/api/bank-feeds/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw await errorFrom(res)
+  await http({ method: 'DELETE', url: `/api/bank-feeds/${id}`, params: bookParams(auth), token: auth.token })
 }

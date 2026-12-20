@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { generate } from '@/api/bookkeeping'
+import { generate } from '@/api/bookkeeping/statements'
 import { useBook } from './useBook'
 import { useInvalidateBookkeeping } from './useInvalidateBookkeeping'
 

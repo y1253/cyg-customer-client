@@ -44,28 +44,3 @@ export function LegalLayout({
     </div>
   )
 }
-
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-3 text-xl font-semibold text-ink">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-export function LegalList({ children }: { children: ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-6">{children}</ul>
-}
-
-export function LegalContact() {
-  return (
-    <p>
-      <a href="mailto:office@cygfinance.com" className="text-brand underline">office@cygfinance.com</a>
-      <br />
-      CYG Finance, 867, avenue McEachran, Outremont (Québec) H2V 3C9, Canada
-      <br />
-      <a href="tel:+18552943462" className="text-brand underline">855-294-3462</a>
-    </p>
-  )
-}

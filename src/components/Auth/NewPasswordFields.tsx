@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Label } from '@/components/ui/label'
 import { MIN_PASSWORD } from '@/lib/password'
 import { PasswordInput } from './PasswordInput'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** "New password" + "Confirm new password", with the live mismatch hint. */
 export function NewPasswordFields({
@@ -40,7 +41,7 @@ export function NewPasswordFields({
           aria-invalid={mismatch}
           onChange={(e) => onConfirm(e.target.value)}
         />
-        {mismatch && <p className="text-xs text-destructive">{t('password.mismatchHint')}</p>}
+        {mismatch && <ErrorText size="xs">{t('password.mismatchHint')}</ErrorText>}
       </div>
     </>
   )

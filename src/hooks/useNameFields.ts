@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { NAMES_KEY, setNameFields, type NameField } from '@/api/bookkeeping'
+import { NAMES_KEY } from '@/api/bookkeeping/book'
+import { setNameFields, type NameField } from '@/api/bookkeeping/names'
 import { useBook } from './useBook'
 
 /** step2 (2026-11-09): save a name's profile fields (phone, email, …) — the whole list. */

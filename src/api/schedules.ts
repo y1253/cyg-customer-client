@@ -1,5 +1,5 @@
-import { bookFetch, type BookAuth } from './bookkeeping'
-import { errorFrom } from './client'
+import type { BookAuth } from './bookkeeping/book'
+import { bookParams, http } from './client'
 
 /** step11b: the two scheduled messages a book sends its customer. */
 export type ScheduleType = 'ACCOUNT_STATUS' | 'FINANCIAL_REPORT'
@@ -41,28 +41,27 @@ export type ScheduleChange = Partial<
 
 export const SCHEDULES_KEY = ['schedules'] as const
 
-const json = (method: string, body?: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: body === undefined ? undefined : JSON.stringify(body),
-})
-
 export async function fetchSchedules(auth: BookAuth): Promise<Schedule[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/schedules')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/schedules', params: bookParams(auth), token: auth.token })
 }
 
 export async function updateSchedule(auth: BookAuth, type: ScheduleType, change: ScheduleChange): Promise<Schedule> {
-  const res = await bookFetch(auth, `/api/bookkeeping/schedules/${type}`, json('PUT', change))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'PUT',
+    data: change,
+    url: `/api/bookkeeping/schedules/${type}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function sendScheduleNow(auth: BookAuth, type: ScheduleType): Promise<Schedule> {
-  const res = await bookFetch(auth, `/api/bookkeeping/schedules/${type}/send-now`, json('POST'))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    url: `/api/bookkeeping/schedules/${type}/send-now`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 // ---- step12: the schedules the customer asked the AI assistant for ---------------------
@@ -104,24 +103,33 @@ export type AiScheduleChange = Partial<
 export const AI_SCHEDULES_KEY = ['ai-schedules'] as const
 
 export async function fetchAiSchedules(auth: BookAuth): Promise<AiSchedule[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/schedules/custom')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/schedules/custom', params: bookParams(auth), token: auth.token })
 }
 
 export async function updateAiSchedule(auth: BookAuth, id: number, change: AiScheduleChange): Promise<AiSchedule> {
-  const res = await bookFetch(auth, `/api/bookkeeping/schedules/custom/${id}`, json('PUT', change))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'PUT',
+    data: change,
+    url: `/api/bookkeeping/schedules/custom/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function deleteAiSchedule(auth: BookAuth, id: number): Promise<void> {
-  const res = await bookFetch(auth, `/api/bookkeeping/schedules/custom/${id}`, json('DELETE'))
-  if (!res.ok) throw await errorFrom(res)
+  await http({
+    method: 'DELETE',
+    url: `/api/bookkeeping/schedules/custom/${id}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 export async function sendAiScheduleNow(auth: BookAuth, id: number): Promise<AiSchedule> {
-  const res = await bookFetch(auth, `/api/bookkeeping/schedules/custom/${id}/send-now`, json('POST'))
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    method: 'POST',
+    url: `/api/bookkeeping/schedules/custom/${id}/send-now`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }

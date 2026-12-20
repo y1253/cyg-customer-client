@@ -1,9 +1,11 @@
-import { Loader2, Paperclip } from 'lucide-react'
+import { Paperclip } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 import { currentLocale } from '@/i18n'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useAttachmentEmail } from '@/hooks/useNameFiles'
+import { useAttachmentEmail } from '@/hooks/name-files/useAttachmentEmail'
 import { useClosingValue } from '@/hooks/useClosingValue'
+import { ErrorText } from '@/components/common/ErrorText'
+import { Spinner } from '@/components/common/Spinner'
 
 /**
  * step2 (2026-11-11): "View full email" — the email a file came in to our inbox: who sent it,
@@ -46,8 +48,8 @@ export function EmailDialog({
             )}
           </DialogDescription>
         </DialogHeader>
-        {email.isLoading && <Loader2 className="size-5 animate-spin text-muted-foreground" />}
-        {email.error && <p className="text-sm text-destructive">{email.error.message}</p>}
+        {email.isLoading && <Spinner />}
+        <ErrorText error={email.error} />
         {e && (
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
             {e.partial && (

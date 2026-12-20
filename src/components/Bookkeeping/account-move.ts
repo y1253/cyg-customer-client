@@ -1,6 +1,6 @@
 import { useState, type DragEvent } from 'react'
 import i18n from '@/i18n'
-import type { AccountType } from '@/api/bookkeeping'
+import type { AccountType } from '@/api/bookkeeping/reports'
 
 /** A report section's heading: Assets, Liabilities, Equity, Income, Expenses. */
 export const sectionLabel = (type: AccountType) => i18n.t(`books:reports.section.${type}`)

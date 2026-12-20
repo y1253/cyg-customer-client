@@ -1,4 +1,4 @@
-import type { Statement } from '@/api/bookkeeping'
+import type { Statement } from '@/api/bookkeeping/statements'
 import type { StartingDate } from '@/lib/starting-dates'
 import i18n from '@/i18n'
 import { money } from '@/lib/money'

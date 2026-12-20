@@ -1,32 +1,23 @@
 import { useState } from 'react'
-import { Lightbulb, MessageCircle, MessageSquareText, Phone, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { Plus, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { AssistantConversation } from '@/api/assistant'
-import { uploadAttachments } from '@/api/attachments'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  useAssistantRules,
-  useConversationMessages,
-  useConversations,
-  useDeleteAssistantRule,
-  useSendAssistantMessage,
-} from '@/hooks/useAssistant'
-import { useBook } from '@/hooks/useBook'
+import { useAttachFiles } from '@/hooks/attachments/useAttachFiles'
+import { useConversationMessages } from '@/hooks/assistant/useConversationMessages'
+import { useConversations } from '@/hooks/assistant/useConversations'
+import { useSendAssistantMessage } from '@/hooks/assistant/useSendAssistantMessage'
 import { useInvalidateBookkeeping } from '@/hooks/useInvalidateBookkeeping'
 import { channelLabel, conversationLabel } from '@/lib/assistant'
 import i18n, { currentLocale } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { ChatPanel } from './ChatPanel'
+import { ErrorText } from '@/components/common/ErrorText'
+import { ChannelIcon } from './ChannelIcon'
+import { LearnedRules } from './LearnedRules'
 
 const ago = (iso: string) => new Date(iso).toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric' })
-
-function ChannelIcon({ c }: { c: AssistantConversation }) {
-  if (c.channel === 'SMS') return <MessageSquareText className="size-4 shrink-0 text-sky-600" />
-  if (c.channel === 'WHATSAPP') return <MessageCircle className="size-4 shrink-0 text-emerald-600" />
-  if (c.channel === 'VOICE') return <Phone className="size-4 shrink-0 text-violet-600" />
-  return <Sparkles className="size-4 shrink-0 text-brand" />
-}
 
 /** Why a thread can only be read here (it is answered somewhere else). */
 function readOnlyReason(c: AssistantConversation | undefined): string | undefined {
@@ -49,7 +40,7 @@ export function AssistantPanel() {
   const [selected, setSelected] = useState<number | null>(null)
   const messages = useConversationMessages(selected)
   const send = useSendAssistantMessage()
-  const book = useBook()
+  const attachFiles = useAttachFiles()
   const invalidate = useInvalidateBookkeeping()
   const list = conversations.data ?? []
   const current = list.find((c) => c.id === selected)
@@ -93,7 +84,7 @@ export function AssistantPanel() {
               ))}
             </div>
           )}
-          {conversations.error && <p className="text-sm text-destructive">{conversations.error.message}</p>}
+          <ErrorText error={conversations.error} />
         </nav>
 
         <section className="flex min-h-[28rem] flex-col rounded-2xl bg-white p-4 ring-1 ring-black/5">
@@ -107,7 +98,7 @@ export function AssistantPanel() {
             onSend={async (text, files) => {
               // Files go up first (into this book, like any upload); the message then carries
               // their ids and the AI answers once they are read.
-              const added = files.length ? await uploadAttachments(book.auth, files, null, () => {}) : []
+              const added = files.length ? await attachFiles(files) : []
               if (added.length) void invalidate()
               const r = await send.mutateAsync({
                 conversationId: selected ?? undefined,
@@ -128,49 +119,5 @@ export function AssistantPanel() {
 
       <LearnedRules />
     </div>
-  )
-}
-
-/** The short rules the AI saved for this book; deleting one makes the AI forget it. */
-function LearnedRules() {
-  const { t } = useTranslation(['assistant', 'common'])
-  const rules = useAssistantRules()
-  const remove = useDeleteAssistantRule()
-  const list = rules.data ?? []
-  return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-black/5">
-      <h3 className="flex items-center gap-2 font-semibold text-[#0B1C2C]">
-        <Lightbulb className="size-4 text-amber-500" /> {t('panel.learnedTitle')}
-      </h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        {t('panel.learnedHelp')}
-      </p>
-      {rules.isLoading ? (
-        <Skeleton className="mt-3 h-10 rounded-lg" />
-      ) : !list.length ? (
-        <p className="mt-3 text-sm text-muted-foreground">{t('panel.nothingYet')}</p>
-      ) : (
-        <ul className="mt-3 divide-y rounded-xl ring-1 ring-black/5">
-          {list.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 px-3 py-2 text-sm">
-              <span className="min-w-0 flex-1">{r.text}</span>
-              <span className="shrink-0 text-[11px] text-muted-foreground uppercase">{r.topic.toLowerCase()}</span>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                title={t('panel.forgetRule')}
-                aria-label={t('panel.forgetRule')}
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(r.id)}
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {remove.error && <p className="mt-2 text-sm text-destructive">{remove.error.message}</p>}
-    </section>
   )
 }

@@ -1,28 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Phone } from 'lucide-react'
-import { Trans, useTranslation } from 'react-i18next'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import type { Registration } from '@/api/registrations'
 import { useMailboxConnect } from '@/hooks/useMailboxConnect'
-import { useRegistration } from '@/hooks/useRegistrations'
-import {
-  useDisconnectMailbox,
-  useSaveRegistrationStep,
-  useSubmitRegistration,
-} from '@/hooks/useRegistrationActions'
+import { useDisconnectMailbox } from '@/hooks/registrations/useDisconnectMailbox'
+import { useSaveRegistrationStep } from '@/hooks/registrations/useSaveRegistrationStep'
+import { useSubmitRegistration } from '@/hooks/registrations/useSubmitRegistration'
 import { StepIndicator } from './StepIndicator'
-import {
-  formFromAnswers,
-  isStepValid,
-  SAVED_STEP_KEYS,
-  stepPayload,
-  type SavedStepKey,
-  type StepKey,
-  visibleSteps,
-} from './steps'
+import { formFromAnswers, isStepValid, SAVED_STEP_KEYS, stepPayload, type SavedStepKey, type StepKey, visibleSteps } from './steps'
 import type { FormData } from './types'
 import { Step1Location } from './steps/Step1Location'
 import { Step2Business } from './steps/Step2Business'
@@ -36,53 +23,16 @@ import { Step9Payroll } from './steps/Step9Payroll'
 import { Step10General } from './steps/Step10General'
 import { Step11Secretarial } from './steps/Step11Secretarial'
 import { Step12Terms } from './steps/Step12Terms'
-
-/** `/dashboard/register/:id` — loads the saved draft, then hands it to the form. */
-export function RegisterWizardPage() {
-  const id = Number(useParams().id)
-  const reg = useRegistration(id)
-  const { t } = useTranslation(['register', 'common'])
-
-  if (reg.isPending) {
-    return (
-      <div className="mx-auto w-full max-w-2xl space-y-4">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-80 w-full" />
-      </div>
-    )
-  }
-  if (reg.isError || !reg.data) {
-    return (
-      <div className="mx-auto max-w-2xl text-sm">
-        <p className="text-destructive">{reg.error?.message ?? t('wizard.notFound')}</p>
-        <BackLink />
-      </div>
-    )
-  }
-  if (!reg.data.isDraft) {
-    return <Submitted supportNumber={reg.data.supportNumber} />
-  }
-  return <RegisterWizard registration={reg.data} />
-}
-
-function BackLink() {
-  const { t } = useTranslation(['register', 'common'])
-  return (
-    <Link
-      to="/dashboard/register"
-      className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft size={14} /> {t('wizard.myBusinesses')}
-    </Link>
-  )
-}
+import { ErrorText } from '@/components/common/ErrorText'
+import { BackLink } from './BackLink'
+import { Submitted } from './Submitted'
 
 /** The key to open at: the server's resume point, or the terms once all is saved. */
 function initialKey(r: Registration): StepKey {
   return (SAVED_STEP_KEYS[r.resumeStep] as SavedStepKey | undefined) ?? 'terms'
 }
 
-function RegisterWizard({ registration }: { registration: Registration }) {
+export function RegisterWizard({ registration }: { registration: Registration }) {
   const id = registration.id
   const { t } = useTranslation(['register', 'common'])
   const [form, setForm] = useState<FormData>(() => formFromAnswers(registration.answers))
@@ -208,7 +158,7 @@ function RegisterWizard({ registration }: { registration: Registration }) {
             {t('common:actions.back')}
           </Button>
           <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
-            {error && <p className="text-xs text-destructive sm:max-w-xs">{error.message}</p>}
+            <ErrorText error={error} size="xs" className="sm:max-w-xs" />
             <Button onClick={() => void handleNext()} disabled={!valid || busy} className="gap-1.5">
               {isLast ? (
                 submit.isPending ? t('wizard.submitting') : t('wizard.submit')
@@ -230,65 +180,4 @@ function RegisterWizard({ registration }: { registration: Registration }) {
       </p>
     </div>
   )
-}
-
-function Submitted({
-  supportNumber,
-  justNow = false,
-  businessName,
-}: {
-  supportNumber: string | null
-  justNow?: boolean
-  businessName?: string
-}) {
-  const { t } = useTranslation(['register', 'common'])
-  return (
-    <div className="mx-auto w-full max-w-md">
-      <Card>
-        <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
-          <CheckCircle2 className="h-14 w-14 text-green-500" />
-          <div>
-            <h2 className="text-xl font-semibold">
-              {justNow ? t('submitted.receivedTitle') : t('submitted.submittedTitle')}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {businessName ? (
-                <>
-                  <Trans
-                    t={t}
-                    i18nKey="submitted.thanks"
-                    values={{ name: businessName.trim() }}
-                    components={{ b: <span className="font-medium text-foreground" /> }}
-                  />{' '}
-                </>
-              ) : null}
-              {t('submitted.inTouch')}
-            </p>
-          </div>
-          <div className="w-full rounded-lg border bg-muted/30 p-4">
-            <p className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <Phone size={14} /> {t('submitted.yourNumber')}
-            </p>
-            {supportNumber ? (
-              <>
-                <p className="mt-1 text-2xl font-semibold tracking-wide">{formatNumber(supportNumber)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{t('submitted.callUs')}</p>
-              </>
-            ) : (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t('submitted.settingUp')}
-              </p>
-            )}
-          </div>
-          <BackLink />
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
-
-/** "+15145550100" → "(514) 555-0100"; anything else as it came. */
-function formatNumber(e164: string): string {
-  const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164)
-  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : e164
 }

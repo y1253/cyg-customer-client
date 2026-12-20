@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ruleConflictOf, type RuleConflictLink } from '@/api/bookkeeping'
+import { ruleConflictOf, type RuleConflictLink } from '@/api/bookkeeping/names'
 
 /** A save waiting for the customer's answer: the links it would move, to which name, and the save again. */
 export interface PendingRuleConflict {

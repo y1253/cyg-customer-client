@@ -2,373 +2,25 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MonthDaySelect } from "@/components/ui/MonthDaySelect";
-import { CYCLE_TYPES, dayOrdinal, monthDayLabel, monthName, monthNames, ordinalNames, weekdayName, weekdayNames } from "@/lib/cycle";
+import { dayOrdinal } from "@/lib/cycle";
 import type { FormData, CashFlowAccount, CreditCardAccount } from '../types';
-
-const SELECT_CLASS =
-  "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring";
-
-const TEXTAREA_CLASS =
-  "flex min-h-[72px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground resize-none";
+import { CyclePicker } from "./CyclePicker";
+import { cycleFrom, cyclePatch, type CycleKeys } from "./cycle-fields";
+import { SELECT_CLASS, TEXTAREA_CLASS } from "./field-classes";
+import { YesNoChoice } from "./YesNoChoice";
 
 interface Props {
   data: FormData;
   onChange: (patch: Partial<FormData>) => void;
 }
 
-interface RuleConfig {
-  enabledKey: keyof FormData;
-  startDateKey: keyof FormData;
-  cycleTypeKey: keyof FormData;
-  cycleKey: keyof FormData;
-  cycleDayKey: keyof FormData;
-  cycleNthKey: keyof FormData;
-  idPrefix: string;
-}
-
-function CyclePicker({
-  data,
-  onChange,
-  rule,
-}: {
-  data: FormData;
-  onChange: (patch: Partial<FormData>) => void;
-  rule: RuleConfig;
-}) {
-  const { t } = useTranslation(["register", "common"]);
-  const cycleType = data[rule.cycleTypeKey] as string;
-  const cycleDay = String((data[rule.cycleDayKey] as number | null) ?? 1);
-  const cycleNth = String((data[rule.cycleNthKey] as number | null) ?? 1);
-  const cycle = data[rule.cycleKey] as number;
-
-  return (
-    <div className="flex flex-col gap-3 pl-1">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${rule.idPrefix}-start-date`}>{t("schedule.startDate")}</Label>
-        <Input
-          id={`${rule.idPrefix}-start-date`}
-          type="date"
-          value={data[rule.startDateKey] as string}
-          onChange={(e) => onChange({ [rule.startDateKey]: e.target.value } as Partial<FormData>)}
-        />
-        <p className="text-xs text-muted-foreground">{t("schedule.backfill")}</p>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${rule.idPrefix}-cycle-type`}>{t("schedule.repeat")}</Label>
-        <select
-          id={`${rule.idPrefix}-cycle-type`}
-          value={cycleType}
-          onChange={(e) =>
-            onChange({
-              [rule.cycleTypeKey]: e.target.value,
-              [rule.cycleDayKey]: e.target.value === 'WEEKLY_DAY' ? 1 : null,
-              [rule.cycleNthKey]: null,
-              [rule.cycleKey]: 30,
-            } as Partial<FormData>)
-          }
-          className={SELECT_CLASS}
-        >
-          {CYCLE_TYPES.map((c) => (
-            <option key={c} value={c}>{t(`schedule.types.${c}`)}</option>
-          ))}
-        </select>
-      </div>
-
-      {cycleType === "DAYS" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${rule.idPrefix}-cycle-days`}>{t("schedule.everyDays")}</Label>
-          <Input
-            id={`${rule.idPrefix}-cycle-days`}
-            type="number"
-            min={1}
-            value={cycle}
-            onChange={(e) => onChange({ [rule.cycleKey]: Number(e.target.value) || 30 } as Partial<FormData>)}
-            placeholder="30"
-          />
-          <p className="text-xs text-muted-foreground">{t("schedule.firstDue", { count: cycle || 30 })}</p>
-        </div>
-      )}
-
-      {cycleType === "MONTHLY_DATE" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${rule.idPrefix}-cycle-date`}>{t("schedule.dayOfMonth")}</Label>
-          <MonthDaySelect
-            id={`${rule.idPrefix}-cycle-date`}
-            value={cycleDay}
-            onChange={(v) => onChange({ [rule.cycleDayKey]: v } as Partial<FormData>)}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsMonthly", { day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-
-      {cycleType === "WEEKLY_DAY" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${rule.idPrefix}-cycle-weekday`}>{t("schedule.dayOfWeek")}</Label>
-          <select
-            id={`${rule.idPrefix}-cycle-weekday`}
-            value={cycleDay}
-            onChange={(e) => onChange({ [rule.cycleDayKey]: Number(e.target.value) } as Partial<FormData>)}
-            className={SELECT_CLASS}
-          >
-            {weekdayNames().map((d, i) => (
-              <option key={i} value={i}>{d}</option>
-            ))}
-          </select>
-          <p className="text-xs text-muted-foreground">{t("schedule.repeatsWeekly", { weekday: weekdayName(Number(cycleDay)) })}</p>
-        </div>
-      )}
-
-      {cycleType === "MONTHLY_WEEKDAY" && (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-3">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label htmlFor={`${rule.idPrefix}-cycle-nth`}>{t("schedule.which")}</Label>
-              <select
-                id={`${rule.idPrefix}-cycle-nth`}
-                value={cycleNth}
-                onChange={(e) => onChange({ [rule.cycleNthKey]: Number(e.target.value) } as Partial<FormData>)}
-                className={SELECT_CLASS}
-              >
-                {ordinalNames().map((o, i) => (
-                  <option key={i + 1} value={i + 1}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label htmlFor={`${rule.idPrefix}-cycle-mwd`}>{t("schedule.weekday")}</Label>
-              <select
-                id={`${rule.idPrefix}-cycle-mwd`}
-                value={cycleDay}
-                onChange={(e) => onChange({ [rule.cycleDayKey]: Number(e.target.value) } as Partial<FormData>)}
-                className={SELECT_CLASS}
-              >
-                {weekdayNames().map((d, i) => (
-                  <option key={i} value={i}>{d}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsNthWeekday", { nth: ordinalNames()[Number(cycleNth) - 1], weekday: weekdayName(Number(cycleDay)) })}
-          </p>
-        </div>
-      )}
-
-      {cycleType === "QUARTERLY" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${rule.idPrefix}-cycle-quarterly`}>{t("schedule.dayOfMonth")}</Label>
-          <MonthDaySelect
-            id={`${rule.idPrefix}-cycle-quarterly`}
-            value={cycleDay}
-            onChange={(v) => onChange({ [rule.cycleDayKey]: v } as Partial<FormData>)}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsQuarterly", { day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-
-      {cycleType === "YEARLY" && (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-3">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label htmlFor={`${rule.idPrefix}-cycle-yearly-month`}>{t("schedule.month")}</Label>
-              <select
-                id={`${rule.idPrefix}-cycle-yearly-month`}
-                value={cycleNth}
-                onChange={(e) => onChange({ [rule.cycleNthKey]: Number(e.target.value) } as Partial<FormData>)}
-                className={SELECT_CLASS}
-              >
-                {monthNames().map((m, i) => (
-                  <option key={i + 1} value={i + 1}>{m}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label htmlFor={`${rule.idPrefix}-cycle-yearly-day`}>{t("schedule.day")}</Label>
-              <MonthDaySelect
-                id={`${rule.idPrefix}-cycle-yearly-day`}
-                value={cycleDay}
-                onChange={(v) => onChange({ [rule.cycleDayKey]: v } as Partial<FormData>)}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsYearly", { month: monthName(Number(cycleNth) - 1), day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AccountCyclePicker({
-  account,
-  idPrefix,
-  onChange,
-}: {
-  account: CashFlowAccount;
-  idPrefix: string;
-  onChange: (updated: CashFlowAccount) => void;
-}) {
-  const { t } = useTranslation(["register", "common"]);
-  const cycleDay = String(account.cycleDay ?? 1);
-  const cycleNth = String(account.cycleNth ?? 1);
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-start-date`}>{t("schedule.startDate")}</Label>
-        <Input
-          id={`${idPrefix}-start-date`}
-          type="date"
-          value={account.startDate}
-          onChange={(e) => onChange({ ...account, startDate: e.target.value })}
-        />
-        <p className="text-xs text-muted-foreground">{t("schedule.backfill")}</p>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-cycle-type`}>{t("schedule.repeat")}</Label>
-        <select
-          id={`${idPrefix}-cycle-type`}
-          value={account.cycleType}
-          onChange={(e) => onChange({ ...account, cycleType: e.target.value, cycleDay: e.target.value === 'WEEKLY_DAY' ? 1 : null, cycleNth: null, cycle: 30 })}
-          className={SELECT_CLASS}
-        >
-          {CYCLE_TYPES.map((c) => (
-            <option key={c} value={c}>{t(`schedule.types.${c}`)}</option>
-          ))}
-        </select>
-      </div>
-
-      {account.cycleType === "DAYS" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-cycle-days`}>{t("schedule.everyDays")}</Label>
-          <Input
-            id={`${idPrefix}-cycle-days`}
-            type="number"
-            min={1}
-            value={account.cycle}
-            onChange={(e) => onChange({ ...account, cycle: Number(e.target.value) || 30 })}
-            placeholder="30"
-          />
-          <p className="text-xs text-muted-foreground">{t("schedule.firstDue", { count: account.cycle || 30 })}</p>
-        </div>
-      )}
-
-      {account.cycleType === "MONTHLY_DATE" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-cycle-date`}>{t("schedule.dayOfMonth")}</Label>
-          <MonthDaySelect
-            id={`${idPrefix}-cycle-date`}
-            value={cycleDay}
-            onChange={(v) => onChange({ ...account, cycleDay: v })}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsMonthly", { day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-
-      {account.cycleType === "WEEKLY_DAY" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-cycle-weekday`}>{t("schedule.dayOfWeek")}</Label>
-          <select
-            id={`${idPrefix}-cycle-weekday`}
-            value={cycleDay}
-            onChange={(e) => onChange({ ...account, cycleDay: Number(e.target.value) })}
-            className={SELECT_CLASS}
-          >
-            {weekdayNames().map((d, i) => (
-              <option key={i} value={i}>{d}</option>
-            ))}
-          </select>
-          <p className="text-xs text-muted-foreground">{t("schedule.repeatsWeekly", { weekday: weekdayName(Number(cycleDay)) })}</p>
-        </div>
-      )}
-
-      {account.cycleType === "MONTHLY_WEEKDAY" && (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-3">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label>{t("schedule.which")}</Label>
-              <select
-                value={cycleNth}
-                onChange={(e) => onChange({ ...account, cycleNth: Number(e.target.value) })}
-                className={SELECT_CLASS}
-              >
-                {ordinalNames().map((o, i) => (
-                  <option key={i + 1} value={i + 1}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label>{t("schedule.weekday")}</Label>
-              <select
-                value={cycleDay}
-                onChange={(e) => onChange({ ...account, cycleDay: Number(e.target.value) })}
-                className={SELECT_CLASS}
-              >
-                {weekdayNames().map((d, i) => (
-                  <option key={i} value={i}>{d}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsNthWeekday", { nth: ordinalNames()[Number(cycleNth) - 1], weekday: weekdayName(Number(cycleDay)) })}
-          </p>
-        </div>
-      )}
-
-      {account.cycleType === "QUARTERLY" && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-cycle-quarterly`}>{t("schedule.dayOfMonth")}</Label>
-          <MonthDaySelect
-            id={`${idPrefix}-cycle-quarterly`}
-            value={cycleDay}
-            onChange={(v) => onChange({ ...account, cycleDay: v })}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsQuarterly", { day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-
-      {account.cycleType === "YEARLY" && (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-3">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label>{t("schedule.month")}</Label>
-              <select
-                value={cycleNth}
-                onChange={(e) => onChange({ ...account, cycleNth: Number(e.target.value) })}
-                className={SELECT_CLASS}
-              >
-                {monthNames().map((m, i) => (
-                  <option key={i + 1} value={i + 1}>{m}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5 flex-1">
-              <Label>{t("schedule.day")}</Label>
-              <MonthDaySelect
-                value={cycleDay}
-                onChange={(v) => onChange({ ...account, cycleDay: v })}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("schedule.repeatsYearly", { month: monthName(Number(cycleNth) - 1), day: monthDayLabel(cycleDay) })}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
+const RECEIPT_TRACKING_CYCLE: CycleKeys = {
+  startDateKey: "receiptTrackingStartDate",
+  cycleTypeKey: "receiptTrackingCycleType",
+  cycleKey: "receiptTrackingCycle",
+  cycleDayKey: "receiptTrackingCycleDay",
+  cycleNthKey: "receiptTrackingCycleNth",
+};
 
 export function Step11Secretarial({ data, onChange }: Props) {
   const { t } = useTranslation(["register", "common"]);
@@ -428,34 +80,11 @@ export function Step11Secretarial({ data, onChange }: Props) {
             {t("secretarial.cashFlowHint")}
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onChange({ cashFlowEnabled: true, cashFlowAccounts: initCashFlowAccounts() })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.cashFlowEnabled === true
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✓</span>
-            {t("common:actions.yes")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ cashFlowEnabled: false, cashFlowAccounts: [] })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.cashFlowEnabled === false
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✕</span>
-            {t("common:actions.no")}
-          </button>
-        </div>
+        <YesNoChoice
+          value={data.cashFlowEnabled}
+          onYes={() => onChange({ cashFlowEnabled: true, cashFlowAccounts: initCashFlowAccounts() })}
+          onNo={() => onChange({ cashFlowEnabled: false, cashFlowAccounts: [] })}
+        />
 
         {data.cashFlowEnabled === true && (
           <div className="flex flex-col gap-4 mt-1">
@@ -496,10 +125,11 @@ export function Step11Secretarial({ data, onChange }: Props) {
                           className={TEXTAREA_CLASS}
                         />
                       </div>
-                      <AccountCyclePicker
-                        account={account}
+                      <CyclePicker
+                        plainLabels
                         idPrefix={`cf-acc-${i}`}
-                        onChange={(updated) => updateCashFlowAccount(i, updated)}
+                        value={account}
+                        onChange={(patch) => updateCashFlowAccount(i, { ...account, ...patch })}
                       />
                     </>
                   )}
@@ -518,34 +148,11 @@ export function Step11Secretarial({ data, onChange }: Props) {
             {t("secretarial.creditCardHint")}
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onChange({ creditCardEnabled: true, creditCardAccounts: initCreditCardAccounts() })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.creditCardEnabled === true
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✓</span>
-            {t("common:actions.yes")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ creditCardEnabled: false, creditCardAccounts: [] })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.creditCardEnabled === false
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✕</span>
-            {t("common:actions.no")}
-          </button>
-        </div>
+        <YesNoChoice
+          value={data.creditCardEnabled}
+          onYes={() => onChange({ creditCardEnabled: true, creditCardAccounts: initCreditCardAccounts() })}
+          onNo={() => onChange({ creditCardEnabled: false, creditCardAccounts: [] })}
+        />
 
         {data.creditCardEnabled === true && (
           <div className="flex flex-col gap-4 mt-1">
@@ -687,48 +294,18 @@ export function Step11Secretarial({ data, onChange }: Props) {
             {t("secretarial.receiptHint")}
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onChange({ receiptTrackingEnabled: true })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.receiptTrackingEnabled === true
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✓</span>
-            {t("common:actions.yes")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ receiptTrackingEnabled: false })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.receiptTrackingEnabled === false
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✕</span>
-            {t("common:actions.no")}
-          </button>
-        </div>
+        <YesNoChoice
+          value={data.receiptTrackingEnabled}
+          onYes={() => onChange({ receiptTrackingEnabled: true })}
+          onNo={() => onChange({ receiptTrackingEnabled: false })}
+        />
         {data.receiptTrackingEnabled === true && (
           <div className="flex flex-col gap-3 pl-1">
             <CyclePicker
-              data={data}
-              onChange={onChange}
-              rule={{
-                enabledKey: "receiptTrackingEnabled",
-                startDateKey: "receiptTrackingStartDate",
-                cycleTypeKey: "receiptTrackingCycleType",
-                cycleKey: "receiptTrackingCycle",
-                cycleDayKey: "receiptTrackingCycleDay",
-                cycleNthKey: "receiptTrackingCycleNth",
-                idPrefix: "rt",
-              }}
+              className="pl-1"
+              idPrefix="rt"
+              value={cycleFrom(data, RECEIPT_TRACKING_CYCLE)}
+              onChange={(patch) => onChange(cyclePatch(RECEIPT_TRACKING_CYCLE, patch))}
             />
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="rt-note">{t("schedule.note")} <span className="text-muted-foreground font-normal">{t("schedule.optionalParen")}</span></Label>

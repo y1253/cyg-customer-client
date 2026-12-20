@@ -9,7 +9,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { NAV_LINKS } from './content'
-import { HeaderAccountDesktop, HeaderAccountMobile } from './HeaderAccount'
+import { HeaderAccountDesktop } from './HeaderAccountDesktop'
+import { HeaderAccountMobile } from './HeaderAccountMobile'
 import { ctaClass } from './cta'
 
 const NAV_LINK =

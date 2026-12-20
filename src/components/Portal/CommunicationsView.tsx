@@ -9,11 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { currentLocale } from '@/i18n'
 import { formatPhone } from '@/lib/portal-format'
-import { Notice, PortalRow } from './ChannelLists'
+import { PortalNotice } from './PortalNotice'
+import { PortalRow } from './PortalRow'
 import type { Selection } from './portal-types'
-import { ThreadSheet } from './ThreadSheet'
+import { ThreadSheet } from './ThreadSheet/ThreadSheet'
 import { chatNotice, itemKey, type KindFilter, type SourceKind, type StatusFilter } from './unified-inbox'
-import { useUnifiedPortalInbox } from './useUnifiedPortalInbox'
+import { useUnifiedPortalInbox } from '@/hooks/portal/useUnifiedPortalInbox'
 
 const STATUS_FILTERS: StatusFilter[] = ['all', 'unread', 'uncompleted']
 
@@ -138,16 +139,16 @@ export function CommunicationsView({ companyId, overview }: { companyId: number;
         </div>
         {identities.length > 0 && <p className="text-xs text-muted-foreground">{identities.join(' · ')}</p>}
 
-        {inbox.needsReconnect && <Notice>{t('comm.mailboxUnreachable')}</Notice>}
+        {inbox.needsReconnect && <PortalNotice>{t('comm.mailboxUnreachable')}</PortalNotice>}
         {inbox.chatStatus && inbox.chatStatus !== 'ok' && chatNotice(inbox.chatStatus) && (
-          <Notice>{chatNotice(inbox.chatStatus)}</Notice>
+          <PortalNotice>{chatNotice(inbox.chatStatus)}</PortalNotice>
         )}
         {inbox.failed.length > 0 && (
-          <Notice>
+          <PortalNotice>
             {t('comm.failedLoad', {
               what: new Intl.ListFormat(currentLocale(), { type: 'disjunction' }).format(inbox.failed.map(failedLabel)),
             })}
-          </Notice>
+          </PortalNotice>
         )}
 
         {inbox.isPending ? (

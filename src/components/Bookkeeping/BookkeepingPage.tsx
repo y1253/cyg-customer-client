@@ -1,14 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { FileSpreadsheet, FileText, Loader2 } from 'lucide-react'
-import { ACCRUAL_SOURCE, UNCLARIFIED_NAME, hasProblem, type ExportFormat, type Period, type Reports } from '@/api/bookkeeping'
+import { ACCRUAL_SOURCE } from '@/api/bookkeeping/accruals'
+import { UNCLARIFIED_NAME, type ExportFormat } from '@/api/bookkeeping/ledger'
+import type { Period, Reports } from '@/api/bookkeeping/reports'
+import { hasProblem } from '@/api/bookkeeping/statements'
 import { openFloatingChat } from '@/components/Assistant/FloatingChat'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useAssistantEnabled } from '@/hooks/useAssistant'
+import { useAssistantEnabled } from '@/hooks/assistant/useAssistantEnabled'
 import { useExportLedger } from '@/hooks/useExportLedger'
 import { useStuck } from '@/hooks/useStuck'
-import { useBookView, type BookView } from '@/hooks/useBookView'
+import { useBookView } from '@/hooks/book-view/useBookView'
+import { type BookView } from '@/hooks/book-view/keys'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { OPEN_TRANSACTION_EVENT, useFloatingChatBook } from '@/lib/floating-chat'
@@ -25,14 +29,15 @@ import { GenerateBar } from './GenerateBar'
 import { IncomeStatement } from './IncomeStatement'
 import { LedgerDialog } from './LedgerDialog'
 import { BY_DESCRIPTION, type LedgerScope } from './ledger-scope'
-import { LedgerTable } from './LedgerTable'
+import { LedgerTable } from './Ledger/LedgerTable'
 import { ReportPeriod } from './ReportPeriod'
-import { ReportSkeleton } from './ReportParts'
-import { StatementsList } from './StatementsList'
-import { Names } from './Names'
+import { ReportSkeleton } from './ReportParts/ReportSkeleton'
+import { StatementsList } from './StatementsList/StatementsList'
+import { Names } from './Names/Names'
 import { Products } from './Products'
 import { SchedulesPanel } from './Schedules/SchedulesPanel'
 import { UploadDropzone } from './UploadDropzone'
+import { ErrorText } from '@/components/common/ErrorText'
 
 type Tab = BookView
 
@@ -196,7 +201,7 @@ export function BookkeepingPage({
         </div>
       )
     }
-    if (reports.error) return <p className="text-sm text-destructive">{reports.error.message}</p>
+    if (reports.error) return <ErrorText>{reports.error.message}</ErrorText>
     if (!reports.data) return <ReportSkeleton />
     return <div className={reports.isFetching ? 'opacity-60 transition-opacity' : undefined}>{render(reports.data)}</div>
   }
@@ -301,7 +306,7 @@ export function BookkeepingPage({
                 {t('tabs.statements')} {list.length > 0 && <span className="text-foreground">· {list.length}</span>}
               </h2>
               <StatementsList statements={list} loading={statements.isLoading} onOpenInLedger={openInLedgerTab} />
-              {statements.error && <p className="mt-2 text-sm text-destructive">{statements.error.message}</p>}
+              <ErrorText error={statements.error} className="mt-2" />
             </section>
           </div>
 

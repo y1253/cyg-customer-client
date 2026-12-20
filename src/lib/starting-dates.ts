@@ -1,4 +1,5 @@
-import type { StartDerived, StartReason } from '@/api/bookkeeping'
+import type { StartDerived } from '@/api/bookkeeping/reports'
+import type { StartReason } from '@/api/bookkeeping/statements'
 import i18n from '@/i18n'
 import { money } from './money'
 import { fmtDay } from './period'

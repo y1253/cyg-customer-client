@@ -1,130 +1,19 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type DragEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
-import { AlertTriangle, FileText, Loader2, Paperclip, SendHorizontal, Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { FileText, Loader2, Paperclip, SendHorizontal, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { AssistantMessage, AssistantMessageFile } from '@/api/assistant'
+import type { AssistantMessage } from '@/api/assistant'
 import { ATTACHMENT_ACCEPT, MAX_ATTACHMENT_BYTES, isAcceptedAttachment } from '@/api/attachments'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { channelLabel, isFileLabel, linkParts, optimisticMessage } from '@/lib/assistant'
-import i18n, { currentLocale } from '@/i18n'
+import { optimisticMessage } from '@/lib/assistant'
+import i18n from '@/i18n'
 import { cn } from '@/lib/utils'
 import { DictateButton } from './DictateButton'
+import { ErrorText } from '@/components/common/ErrorText'
+import { ChatBubble } from './ChatBubble'
 
 /** At most this many files go with one message (the server's limit). */
 const MAX_FILES = 10
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(currentLocale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-
-/** The text of a message, with any link it carries clickable (the AI sends file links). */
-function MessageText({ text, own }: { text: string; own: boolean }) {
-  const { t } = useTranslation(['assistant', 'common'])
-  return (
-    <p className="break-words whitespace-pre-wrap">
-      {linkParts(text).map((p, i) =>
-        p.href ? (
-          <a
-            key={i}
-            href={p.href}
-            target="_blank"
-            rel="noreferrer"
-            className={cn('break-all underline underline-offset-2', own ? 'text-white' : 'text-[#1f8f86]')}
-          >
-            {p.href.includes('/api/f/') ? t('chat.openFile') : p.text}
-          </a>
-        ) : (
-          <span key={i}>{p.text}</span>
-        ),
-      )}
-    </p>
-  )
-}
-
-/** The files a message came with or is about; a deleted one stays, struck through. */
-function MessageFiles({ files, own }: { files: AssistantMessageFile[]; own: boolean }) {
-  const { t } = useTranslation(['assistant', 'common'])
-  return (
-    <ul className="mt-1 flex flex-wrap gap-1.5">
-      {files.map((f) => (
-        <li
-          key={`${f.id}:${f.role}`}
-          title={f.live ? f.filename : t('chat.fileRemovedTitle')}
-          className={cn(
-            'flex max-w-56 items-center gap-1 rounded-md px-2 py-1 text-xs',
-            own ? 'bg-white/20 text-white' : 'bg-muted text-[#0B1C2C]',
-            !f.live && 'opacity-70',
-          )}
-        >
-          <FileText className="size-3.5 shrink-0" />
-          <span className={cn('truncate', !f.live && 'line-through')}>{f.filename}</span>
-          {!f.live && <span className="shrink-0">{t('chat.removed')}</span>}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** One message: the customer on the right (teal), the AI on the left, with what it did. */
-export function ChatBubble({ m }: { m: AssistantMessage }) {
-  const { t } = useTranslation(['assistant', 'common'])
-  const own = m.role === 'USER'
-  const files = m.files ?? []
-  const text = files.length && isFileLabel(m.text) ? null : m.text
-  return (
-    <div className={cn('flex', own ? 'justify-end' : 'justify-start')}>
-      <div
-        className={cn(
-          'max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-sm',
-          own ? 'rounded-br-md bg-[#3BBFB4] text-white' : 'rounded-bl-md border bg-background',
-          m.id < 0 && 'opacity-70',
-        )}
-      >
-        {!own && (
-          <p className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-[#1f8f86]">
-            <Sparkles className="size-3" /> {t('chat.aiAssistant')}
-          </p>
-        )}
-        {text && <MessageText text={text} own={own} />}
-        {files.length > 0 && <MessageFiles files={files} own={own} />}
-        {m.warning && (
-          <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 ring-1 ring-amber-600/20">
-            <AlertTriangle className="mt-px size-3.5 shrink-0" />
-            <span>{m.warning}</span>
-          </p>
-        )}
-        {!!m.actions?.length && (
-          <div className="mt-2 border-t pt-1.5 text-xs">
-            <p className="font-medium text-muted-foreground">{t('chat.aiDid')}</p>
-            <ul className="mt-0.5 flex flex-col gap-0.5">
-              {m.actions.map((a, i) => (
-                <li key={i} className={a.ok ? 'text-[#0B1C2C]/80' : 'text-red-600'}>
-                  {a.ok ? '✓' : '✗'} {a.summary}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <p
-          className={cn(
-            'mt-1 flex justify-end gap-1.5 text-[10px]',
-            own ? 'text-white/75' : 'text-muted-foreground',
-          )}
-        >
-          <span className="rounded bg-black/5 px-1">{channelLabel(m.channel)}</span>
-          {when(m.createdAt)}
-        </p>
-      </div>
-    </div>
-  )
-}
 
 /**
  * The AI assistant's conversation: messages (with the channel each came in on, warnings and
@@ -245,7 +134,7 @@ export function ChatPanel({
         )}
         <div ref={end} />
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {disabled ? (
         <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">{disabled}</p>
       ) : (

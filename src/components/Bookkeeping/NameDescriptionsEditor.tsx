@@ -1,24 +1,26 @@
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Check, ListFilter, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { CONTAINS_MIN, ruleConflictOf, type NameDescription } from '@/api/bookkeeping'
+import { CONTAINS_MIN, ruleConflictOf, type NameDescription } from '@/api/bookkeeping/names'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useNameAgencies } from '@/hooks/useNameAgencies'
 import { useNameFields } from '@/hooks/useNameFields'
-import { useSetNameGroup } from '@/hooks/useNameGroups'
-import { useResetNameRule, useSaveNameRule } from '@/hooks/useNameRule'
+import { useSetNameGroup } from '@/hooks/names/useSetNameGroup'
+import { useResetNameRule } from '@/hooks/names/useResetNameRule'
+import { useSaveNameRule } from '@/hooks/names/useSaveNameRule'
 import { useNames } from '@/hooks/useNames'
 import { useRuleConflict } from '@/hooks/useRuleConflict'
 import { currentLocale } from '@/i18n'
 import { useTax } from '@/hooks/useTax'
 import { AgencyPicker } from './AgencyPicker'
-import { ExceptionList } from './Exceptions'
+import { ExceptionList } from './ExceptionList'
 import { GroupPicker } from './GroupPicker'
-import { NameColumnAnswersSection } from './NameColumnAnswers'
+import { NameColumnAnswersSection } from './NameColumnAnswersSection'
 import { NameFieldsEditor } from './NameFieldsEditor'
 import { RuleConflictDialog } from './RuleConflictDialog'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * step9: inside a name's Edit dialog — the bank descriptions this name follows, and its
@@ -275,7 +277,7 @@ export function NameDescriptionsEditor({ name, withTax = false }: { name: string
           {t('editor.dragHelp')}
         </p>
       </div>
-      {error && !ruleConflictOf(error) && <p className="text-sm text-destructive">{error.message}</p>}
+      {error && !ruleConflictOf(error) && <ErrorText>{error.message}</ErrorText>}
       <RuleConflictDialog conflict={conflict} />
     </div>
   )

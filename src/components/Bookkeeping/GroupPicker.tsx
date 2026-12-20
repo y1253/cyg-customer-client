@@ -2,11 +2,13 @@ import { Combobox } from '@base-ui/react/combobox'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { NameGroup } from '@/api/bookkeeping'
+import type { NameGroup } from '@/api/bookkeeping/names'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { localGroup, useSaveNameGroup } from '@/hooks/useNameGroups'
+import { localGroup } from '@/hooks/names/keys'
+import { useSaveNameGroup } from '@/hooks/names/useSaveNameGroup'
 import { cn } from '@/lib/utils'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** The list item that turns what was typed into a new group. Never a real group key. */
 const ADD = '\u0000add'
@@ -102,7 +104,7 @@ export function GroupPicker({
             <X />
           </Button>
         </div>
-        {saveGroup.error && <p className="text-xs text-destructive">{saveGroup.error.message}</p>}
+        <ErrorText error={saveGroup.error} size="xs" />
       </div>
     )
   }
@@ -180,7 +182,7 @@ export function GroupPicker({
           <Plus />
         </Button>
       </div>
-      {saveGroup.error && <p className="text-xs text-destructive">{saveGroup.error.message}</p>}
+      <ErrorText error={saveGroup.error} size="xs" />
     </div>
   )
 }

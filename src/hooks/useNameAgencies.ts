@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { NAMES_KEY, setNameAgencies } from '@/api/bookkeeping'
+import { NAMES_KEY } from '@/api/bookkeeping/book'
+import { setNameAgencies } from '@/api/bookkeeping/names'
 import { useBook } from './useBook'
 import { useInvalidateBookkeeping } from './useInvalidateBookkeeping'
 

@@ -1,5 +1,5 @@
 import i18n from '@/i18n'
-import type { Statement, StatementProblemKind } from '@/api/bookkeeping'
+import type { Statement, StatementProblemKind } from '@/api/bookkeeping/statements'
 
 type HelpKey =
   | 'ENDING'

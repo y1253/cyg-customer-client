@@ -16,12 +16,11 @@ import {
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/Dashboard/PageHeader'
-import {
-  useCreateRegistration,
-  useDiscardRegistration,
-  useRegistrations,
-} from '@/hooks/useRegistrations'
+import { useCreateRegistration } from '@/hooks/registrations/useCreateRegistration'
+import { useDiscardRegistration } from '@/hooks/registrations/useDiscardRegistration'
+import { useRegistrations } from '@/hooks/registrations/useRegistrations'
 import { currentLocale } from '@/i18n'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /**
  * `/dashboard/register` — the customer's businesses: applications in progress (Continue)
@@ -56,7 +55,7 @@ export function RegistrationsPage() {
           </Button>
         }
       />
-      {create.error && <p className="mb-4 text-sm text-destructive">{create.error.message}</p>}
+      <ErrorText error={create.error} className="mb-4" />
 
       {list.isPending ? (
         <div className="space-y-3">
@@ -64,7 +63,7 @@ export function RegistrationsPage() {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : list.isError ? (
-        <p className="text-sm text-destructive">{list.error.message}</p>
+        <ErrorText>{list.error.message}</ErrorText>
       ) : rows.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">

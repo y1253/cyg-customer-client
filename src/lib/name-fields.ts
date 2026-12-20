@@ -1,5 +1,5 @@
 import { AtSign, Globe, MapPin, Phone, StickyNote, Tag } from 'lucide-react'
-import type { NameField, NameFieldKind } from '@/api/bookkeeping'
+import type { NameField, NameFieldKind } from '@/api/bookkeeping/names'
 import i18n from '@/i18n'
 
 /** step2 (2026-11-09): a name's profile fields — labels, icons, placeholders and links. */

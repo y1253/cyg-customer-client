@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { Loader2 } from 'lucide-react'
-import { sendEmailCode, verifyEmail } from '@/api/customerAuth'
 import { CodeInput } from '@/components/Auth/CodeInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAuth } from '@/context/AuthContext'
+import { useSendEmailCode } from '@/hooks/account/useSendEmailCode'
+import { useVerifyEmail } from '@/hooks/account/useVerifyEmail'
 
 /**
  * step12c: an account opened by text has no email. Adding one takes a code emailed to it —
@@ -15,22 +14,11 @@ import { useAuth } from '@/context/AuthContext'
  */
 export function AddEmailField() {
   const { t } = useTranslation(['dashboard', 'common'])
-  const { token, setCustomer } = useAuth()
-  const qc = useQueryClient()
   const [email, setEmail] = useState('')
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [code, setCode] = useState('')
-  const send = useMutation({
-    mutationFn: (address: string) => sendEmailCode(token!, address),
-    onSuccess: (out) => setSentTo(out.email),
-  })
-  const verify = useMutation({
-    mutationFn: () => verifyEmail(token!, sentTo!, code),
-    onSuccess: (customer) => {
-      setCustomer(customer)
-      void qc.invalidateQueries({ queryKey: ['customer-me'] })
-    },
-  })
+  const send = useSendEmailCode({ onSuccess: (out) => setSentTo(out.email) })
+  const verify = useVerifyEmail()
   const error = send.error ?? verify.error
 
   return (
@@ -51,7 +39,7 @@ export function AddEmailField() {
             <Button
               type="button"
               disabled={code.length !== 6 || verify.isPending}
-              onClick={() => verify.mutate()}
+              onClick={() => verify.mutate({ email: sentTo!, code })}
               className="bg-brand text-white hover:bg-brand/85"
             >
               {verify.isPending && <Loader2 className="size-4 animate-spin" />}

@@ -1,5 +1,5 @@
 import i18n from '@/i18n'
-import { errorFrom, fetchWithAuth } from './client'
+import { http, isNetworkError } from './client'
 
 /**
  * The registration wizard talks to the INTERNAL API (internal.cygfinance.com), not to
@@ -50,21 +50,18 @@ export type SubmitBody = {
   termsAccepted: boolean
 }
 
-const json = (method: string, body?: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  ...(body !== undefined && { body: JSON.stringify(body) }),
-})
+type Send = { method: string; data?: unknown }
 
-async function call<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  let res: Response
+const json = (method: string, data?: unknown): Send => (data === undefined ? { method } : { method, data })
+
+async function call<T>(token: string, path: string, send?: Send): Promise<T> {
   try {
-    res = await fetchWithAuth(token, url(path), init)
-  } catch {
-    throw new Error(i18n.t('register:api.unreachable'))
+    return await http<T>({ ...send, url: url(path), token })
+  } catch (e) {
+    // No answer at all (offline, proxy): say so in this page's words.
+    if (isNetworkError(e)) throw new Error(i18n.t('register:api.unreachable'))
+    throw e
   }
-  if (!res.ok) throw await errorFrom(res)
-  return (await res.json()) as T
 }
 
 export const listRegistrations = (token: string) =>

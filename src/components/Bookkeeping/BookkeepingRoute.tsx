@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BookScopeProvider } from '@/context/BookScopeContext'
-import { useBooks } from '@/hooks/useBooks'
+import { useBooks } from '@/hooks/books/useBooks'
 import { BookkeepingPage } from './BookkeepingPage'
 import { BookSwitcher } from './BookSwitcher'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** The company last opened on this device — a convenience only, so every access is guarded. */
 const LAST_BOOK_KEY = 'cyg-last-book'
@@ -43,7 +44,7 @@ export function BookkeepingRoute() {
     if (current) rememberBook(current.id)
   }, [current])
 
-  if (books.error) return <p className="text-sm text-destructive">{books.error.message}</p>
+  if (books.error) return <ErrorText>{books.error.message}</ErrorText>
   if (!current) {
     return (
       <div className="space-y-4">

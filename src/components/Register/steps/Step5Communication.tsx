@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Mailbox, MailboxProvider } from '@/api/registrations'
 import type { FormData } from '../types'
+import { ErrorText } from '@/components/common/ErrorText'
 
 interface Props {
   data: FormData
@@ -103,7 +104,7 @@ export function Step5Communication({
             {t('communication.personalOutlook')}
           </button>
         )}
-        {connectError && <p className="text-xs text-destructive">{connectError}</p>}
+        {connectError && <ErrorText size="xs">{connectError}</ErrorText>}
       </div>
 
       {/* Fallback: email + password */}
@@ -134,7 +135,7 @@ export function Step5Communication({
                   placeholder={t('communication.emailPlaceholder')}
                 />
                 {data.billingEmail && !data.billingEmail.includes('@') && (
-                  <p className="text-xs text-destructive">{t('contact.emailInvalid')}</p>
+                  <ErrorText size="xs">{t('contact.emailInvalid')}</ErrorText>
                 )}
               </div>
               <div className="flex flex-col gap-1.5">

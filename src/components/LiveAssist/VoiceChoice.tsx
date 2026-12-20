@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Laptop, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { CALL_ME_KEY, fetchCallMe } from '@/api/assistant'
 import type { LiveVoice } from '@/api/live'
 import { useAuth } from '@/context/AuthContext'
-import { useBook } from '@/hooks/useBook'
+import { useCallMe } from '@/hooks/assistant/useCallMe'
 import { cn } from '@/lib/utils'
 import { PhoneNumberDialog } from './PhoneNumberDialog'
 
@@ -26,14 +24,8 @@ export function VoiceChoice({
 }) {
   const { t } = useTranslation('assistant')
   const { customer } = useAuth()
-  const book = useBook()
   const [asking, setAsking] = useState(false)
-  const calls = useQuery({
-    queryKey: book.key(CALL_ME_KEY),
-    queryFn: () => fetchCallMe(book.auth),
-    enabled: !!book.token,
-    staleTime: 5 * 60_000,
-  })
+  const calls = useCallMe()
   const voice = calls.data?.voice ?? calls.data?.available ?? false
   if (!voice) return null
   const phone = customer?.phone?.trim() || null

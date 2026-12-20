@@ -16,20 +16,23 @@ import {
   X,
 } from 'lucide-react'
 import type { Attachment } from '@/api/attachments'
-import { openOriginal } from '@/api/bookkeeping'
 import { AttachmentChat } from '@/components/Assistant/AttachmentChat'
 import { AttachmentConversation } from '@/components/Assistant/AttachmentConversation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAssistantEnabled } from '@/hooks/useAssistant'
-import { useAttachmentActions } from '@/hooks/useAttachments'
-import { useBook } from '@/hooks/useBook'
-import { usePlaceAttachment } from '@/hooks/useNameFiles'
+import { useAssistantEnabled } from '@/hooks/assistant/useAssistantEnabled'
+import { useAttachmentActions } from '@/hooks/attachments/useAttachmentActions'
+import { useOpenStatementFile } from '@/hooks/statements/useOpenStatementFile'
+import { usePlaceAttachment } from '@/hooks/name-files/usePlaceAttachment'
 import { fmtDay, kindLabel } from '@/lib/attachment-labels'
 import { money } from '@/lib/money'
 import { fileDate, fileTitle } from '@/lib/name-files'
 import { cn } from '@/lib/utils'
-import { AttachmentPreview, AttachmentStatusBadge, KindIcon, ReadingSummary } from '../AttachmentParts'
+import { AttachmentPreview } from '../AttachmentParts/AttachmentPreview'
+import { AttachmentStatusBadge } from '../AttachmentParts/AttachmentStatusBadge'
+import { KindIcon } from '../AttachmentParts/KindIcon'
+import { ReadingSummary } from '../AttachmentParts/ReadingSummary'
+import { ErrorText } from '@/components/common/ErrorText'
 
 /** A source's badge: its label key (`ledger:files.source.<key>`) and colours. */
 const SOURCE_BADGE: Partial<Record<Attachment['source'], ['SMS' | 'WHATSAPP' | 'EMAIL' | 'STATEMENT' | 'CHAT', string]>> = {
@@ -73,7 +76,7 @@ export function FileRow({
   const busy = a.status === 'PENDING' || a.status === 'PROCESSING'
   const amount = a.total ?? (a.transaction ? Math.abs(a.transaction.amount) : null)
   const badge = SOURCE_BADGE[a.source]
-  const book = useBook()
+  const openStatementFile = useOpenStatementFile()
   const [openError, setOpenError] = useState<string | null>(null)
   const error = retry.error ?? remove.error ?? place.error ?? (openError ? new Error(openError) : null)
 
@@ -117,7 +120,7 @@ export function FileRow({
               onClick={(e) => {
                 e.stopPropagation()
                 setOpenError(null)
-                openOriginal(book.auth, a.fromStatementId!).catch((err: Error) => {
+                openStatementFile(a.fromStatementId!).catch((err: Error) => {
                   setOpenError(err.message)
                   setOpen(true)
                 })
@@ -202,7 +205,7 @@ export function FileRow({
           ) : (
             !!a.messageCount && <AttachmentConversation attachmentId={a.id} />
           )}
-          {error && <p className="text-sm text-destructive">{error.message}</p>}
+          <ErrorText error={error} />
           <div className="flex flex-wrap items-center gap-1.5">
             {a.transaction && onViewTransaction && (
               <Button

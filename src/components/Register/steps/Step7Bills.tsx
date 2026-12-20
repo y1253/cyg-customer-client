@@ -1,13 +1,11 @@
 import { Trans, useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MonthDaySelect } from "@/components/ui/MonthDaySelect";
 import { CYCLE_TYPES, monthDayLabel, monthName, monthNames, ordinalNames, weekdayName, weekdayNames } from "@/lib/cycle";
 import type { FormData } from '../types';
-
-const SELECT_CLASS =
-  "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring";
+import { SELECT_CLASS } from "./field-classes";
+import { YesNoChoice } from "./YesNoChoice";
 
 interface Props {
   data: FormData;
@@ -30,34 +28,11 @@ export function Step7Bills({ data, onChange }: Props) {
         <p className="mb-3 text-xs text-muted-foreground">
           <Trans t={t} i18nKey="payables.openHint" components={{ b: <span className="font-medium text-foreground" /> }} />
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onChange({ apManageBills: true })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.apManageBills === true
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✓</span>
-            {t("common:actions.yes")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ apManageBills: false })}
-            className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-sm font-medium transition-all",
-              data.apManageBills === false
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted/30",
-            )}
-          >
-            <span className="text-2xl">✕</span>
-            {t("common:actions.no")}
-          </button>
-        </div>
+        <YesNoChoice
+          value={data.apManageBills}
+          onYes={() => onChange({ apManageBills: true })}
+          onNo={() => onChange({ apManageBills: false })}
+        />
       </div>
 
       {/* Cycle configuration — only when YES */}

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { moveStatement, STATEMENTS_KEY, type Statement } from '@/api/bookkeeping'
+import { STATEMENTS_KEY } from '@/api/bookkeeping/book'
+import { moveStatement, type Statement } from '@/api/bookkeeping/statements'
 import { useBook } from './useBook'
 
 /**

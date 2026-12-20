@@ -1,4 +1,4 @@
-import { bookKey, type BookAuth } from '@/api/bookkeeping'
+import { bookKey, type BookAuth } from '@/api/bookkeeping/book'
 import { useAuth } from '@/context/AuthContext'
 import { useBookScope } from '@/context/BookScopeContext'
 

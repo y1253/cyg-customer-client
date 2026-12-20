@@ -1,4 +1,4 @@
-import type { AttachmentKind } from '@/api/bookkeeping'
+import type { AttachmentKind } from '@/api/bookkeeping/ledger'
 import i18n, { currentLocale } from '@/i18n'
 
 /** Date-only ISO → "Sep 2, 2026", parsed as LOCAL midnight so it never slips a day. */

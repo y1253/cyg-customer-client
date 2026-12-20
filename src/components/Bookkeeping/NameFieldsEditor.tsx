@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
-import type { NameField, NameFieldKind } from '@/api/bookkeeping'
+import type { NameField, NameFieldKind } from '@/api/bookkeeping/names'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

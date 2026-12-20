@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
-import { editTransaction, type EditScope } from '@/api/bookkeeping'
+import { editTransaction } from '@/api/bookkeeping/ledger'
+import type { EditScope } from '@/api/bookkeeping/names'
 import { useBook } from './useBook'
 import { useInvalidateBookkeeping } from './useInvalidateBookkeeping'
 

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { CodeInput, ResendButton } from '@/components/Auth/CodeInput'
+import { CodeInput } from '@/components/Auth/CodeInput'
+import { ResendButton } from '@/components/Auth/ResendButton'
 import { NewPasswordFields } from '@/components/Auth/NewPasswordFields'
 import { PasswordInput } from '@/components/Auth/PasswordInput'
 import { SUBMIT_CLASS } from '@/components/Auth/AuthLayout'

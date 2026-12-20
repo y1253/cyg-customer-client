@@ -1,5 +1,5 @@
-import { bookFetch, type BookAuth } from './bookkeeping'
-import { errorFrom } from './client'
+import type { BookAuth } from './bookkeeping/book'
+import { blobUrl, bookParams, http, openInNewTab } from './client'
 
 /** One chat per channel on the Communication tab (step12). UPLOADS = files added on the site. */
 export type CommChannel = 'WHATSAPP' | 'SMS' | 'VOICE' | 'EMAIL' | 'BOT' | 'UPLOADS'
@@ -65,44 +65,43 @@ export type CommPage = { items: CommItem[]; nextBefore: string | null }
 export const COMMUNICATIONS_KEY = ['bookkeeping', 'communications'] as const
 
 export async function fetchChannels(auth: BookAuth): Promise<ChannelSummary[]> {
-  const res = await bookFetch(auth, '/api/bookkeeping/communications')
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({ url: '/api/bookkeeping/communications', params: bookParams(auth), token: auth.token })
 }
 
 export async function fetchChannelPage(auth: BookAuth, channel: CommChannel, before?: string): Promise<CommPage> {
   const q = before ? `?before=${encodeURIComponent(before)}` : ''
-  const res = await bookFetch(auth, `/api/bookkeeping/communications/${channel}${q}`)
-  if (!res.ok) throw await errorFrom(res)
-  return res.json()
+  return http({
+    url: `/api/bookkeeping/communications/${channel}${q}`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** Opens a sent file in a new tab (the routes need the Bearer token, so no plain link). */
 export async function openCommFile(auth: BookAuth, file: CommFile): Promise<void> {
-  // Open the tab synchronously, inside the click, or popup blockers eat it.
-  const tab = window.open('', '_blank')
   const path = file.type === 'statement' ? 'statements' : 'attachments'
-  const res = await bookFetch(auth, `/api/bookkeeping/${path}/${file.id}/file`)
-  if (!res.ok) {
-    tab?.close()
-    throw await errorFrom(res)
-  }
-  const url = URL.createObjectURL(await res.blob())
-  if (tab) tab.location.href = url
-  else window.location.href = url
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return openInNewTab({
+    url: `/api/bookkeeping/${path}/${file.id}/file`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
 
 /** step12g: what was said on a call, oldest first. */
 export async function fetchCallTranscript(auth: BookAuth, callId: number): Promise<TranscriptLine[]> {
-  const res = await bookFetch(auth, `/api/bookkeeping/calls/${callId}/transcript`)
-  if (!res.ok) throw await errorFrom(res)
-  return ((await res.json()) as { lines: TranscriptLine[] }).lines
+  const res = await http<{ lines: TranscriptLine[] }>({
+    url: `/api/bookkeeping/calls/${callId}/transcript`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
+  return res.lines
 }
 
 /** step12: a call's recording as an object URL (proxied by the customer API, never SignalWire's). */
 export async function callRecordingUrl(auth: BookAuth, callId: number): Promise<string> {
-  const res = await bookFetch(auth, `/api/bookkeeping/calls/${callId}/recording`)
-  if (!res.ok) throw await errorFrom(res)
-  return URL.createObjectURL(await res.blob())
+  return blobUrl({
+    url: `/api/bookkeeping/calls/${callId}/recording`,
+    params: bookParams(auth),
+    token: auth.token,
+  })
 }
