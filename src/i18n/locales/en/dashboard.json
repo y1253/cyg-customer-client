@@ -224,6 +224,7 @@
     "details": "Details (optional)",
     "send": "Send request",
     "fromTeam": "From our team:",
+    "teamComments": "Messages from our team",
     "queue": {
       "before": "You’re ",
       "after": " in line",

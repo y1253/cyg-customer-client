@@ -1003,7 +1003,14 @@ function LedgerHeaders({
         const col = isCustom(id) ? customById.get(customIdOf(id)) : undefined
         const fixed = FIXED_KINDS[id]
         const label = col?.name ?? (fixed ? tr(`columns.${id as FixedColumn}`) : '')
-        const kind = col ? (col.type === 'NUMBER' ? 'number' : 'text') : (fixed ?? 'text')
+        // step8 (2026-12-20, request #27): a DATE column filters by a date range.
+        const kind = col
+          ? col.type === 'NUMBER'
+            ? 'number'
+            : col.type === 'DATE'
+              ? 'date'
+              : 'text'
+          : (fixed ?? 'text')
         return (
           <ColumnHeader
             key={id}

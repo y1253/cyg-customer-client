@@ -22,6 +22,8 @@ export type FeatureRequest = {
   type: FeatureType
   /** The team's note to them. */
   staffNote: string | null
+  /** step8 (2026-12-20, request #36): the team's comments, oldest first. */
+  comments: { id: number; text: string; createdAt: string }[]
   /** BOT | SMS | … | FORM (typed) | LIVE (live assistance) | RECORD (a screen recording). */
   channel: string
   /** The book they asked from. */
