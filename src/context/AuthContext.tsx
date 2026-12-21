@@ -16,6 +16,9 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null)
 
+/** sessionStorage flag: ask the browser for the location (set on sign-in, cleared once asked). */
+export const ASK_LOCATION_KEY = 'cyg-ask-location'
+
 function readCustomer(): Customer | null {
   try {
     const raw = localStorage.getItem(CUSTOMER_KEY)
@@ -36,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSession = useCallback(
     (result: AuthResult) => {
+      // A real sign-in (no token before), not a password change handing out a fresh token:
+      // `LocationReporter` asks the browser for the location once.
+      if (!localStorage.getItem(TOKEN_KEY)) sessionStorage.setItem(ASK_LOCATION_KEY, '1')
       localStorage.setItem(TOKEN_KEY, result.access_token)
       setToken(result.access_token)
       setCustomer(result.customer)
