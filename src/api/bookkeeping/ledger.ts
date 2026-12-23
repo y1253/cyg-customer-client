@@ -116,10 +116,26 @@ export interface LedgerQuery {
   folded?: boolean
   /** Transactions only, closest to this amount / day first ("Choose the transaction"). */
   near?: { amount?: number | null; date?: string | null }
+  /**
+   * step8 (2026-12-22, request #43): the families whose OTHER parts come back (`outside`) when
+   * the account filter kept only some of them — 'all' or their top ids.
+   */
+  expand?: 'all' | number[] | null
 }
 
-/** A transaction row; `fullAmount` = its own amount plus all its splits (what it shows folded). */
-export type LedgerPageRow = LedgerTransaction & { fullAmount?: number }
+/** step8 (2026-12-22, request #43): where a row sits in its split family (the transaction = 1). */
+export interface SplitPart {
+  index: number
+  count: number
+  topId: number
+}
+
+/**
+ * A transaction row; `fullAmount` = its own amount plus all its splits (what it shows folded).
+ * `splitPart` on every row of a family with splits; `outside` = a part of the family the
+ * filter did not keep, shown only for reference (never counted).
+ */
+export type LedgerPageRow = LedgerTransaction & { fullAmount?: number; splitPart?: SplitPart; outside?: boolean }
 
 export interface LedgerPage {
   rows: LedgerPageRow[]
@@ -160,6 +176,8 @@ function ledgerQueryString(query: LedgerQuery, extra: Record<string, string> = {
     put('nearAmount', query.near.amount)
     put('nearDate', query.near.date?.slice(0, 10))
   }
+  if (query.expand === 'all') put('expand', 'all')
+  else if (query.expand?.length) put('expand', query.expand.join(','))
   return qs.toString()
 }
 

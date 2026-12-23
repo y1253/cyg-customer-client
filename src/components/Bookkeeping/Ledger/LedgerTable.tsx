@@ -26,6 +26,9 @@ import { folderOf, groupByAccount } from '../statement-folders'
 import { ErrorText } from '@/components/common/ErrorText'
 import { LedgerHeaders } from './LedgerHeaders'
 import { SplitRow } from './SplitRow'
+import { ExpandedFamilyRows } from './ExpandedFamilyRows'
+import { OutsidePartRow } from './OutsidePartRow'
+import { SplitPartBadge } from './SplitPartBadge'
 import { TransactionRow } from './TransactionRow'
 import { LedgerFooter } from './LedgerFooter'
 import { LedgerFilterChips } from './LedgerFilterChips'
@@ -170,7 +173,14 @@ export function LedgerTable({
     sort: controls.sort,
     folded: allFolded,
   }
-  const pages = useLedgerPages(ledgerQuery, { enabled })
+  // step8 (2026-12-22, request #43): an account's ledger keeps only its OWN parts of a split.
+  // Each says "Part 2 of 3"; its badge opens that family's other parts (fetched on their own),
+  // "Show all split parts" asks the server for every family's (`expand: 'all'`). Those other
+  // parts are muted, read-only and never in the total. The fold below does not apply here.
+  const partsView = !!account
+  const [allParts, setAllParts] = useState(false)
+  const [openParts, setOpenParts] = useState<ReadonlySet<number>>(new Set())
+  const pages = useLedgerPages(partsView && allParts ? { ...ledgerQuery, expand: 'all' } : ledgerQuery, { enabled })
   const summary = useLedgerSummary(ledgerQuery, { enabled })
   const loading = pages.isPending || summary.isPending
   const transactions = useMemo(() => pages.data?.pages.flatMap((p) => p.rows) ?? [], [pages.data])
@@ -222,8 +232,88 @@ export function LedgerTable({
 
   // Folded split rows are hidden here (view only); a sub-name's or a split rule's ledger never folds.
   const shown = transactions.filter(
-    (t) => subName !== null || isAgency || t.kind !== 'split' || !collapsed.has(t.splitOfId ?? t.id),
+    (t) => subName !== null || isAgency || partsView || t.kind !== 'split' || !collapsed.has(t.splitOfId ?? t.id),
   )
+  const hasParts = partsView && transactions.some((t) => t.splitPart)
+  const partOpen = (topId: number) => allParts || openParts.has(topId)
+  const toggleParts = (topId: number) => {
+    if (allParts) {
+      // From "all": every family loaded stays open except this one.
+      setAllParts(false)
+      setOpenParts(new Set(transactions.flatMap((t) => (t.splitPart && t.splitPart.topId !== topId ? [t.splitPart.topId] : []))))
+      return
+    }
+    setOpenParts((s) => {
+      const next = new Set(s)
+      if (!next.delete(topId)) next.add(topId)
+      return next
+    })
+  }
+  // One row of the table (`joined` = no divider under it).
+  const renderRow = (t: LedgerPageRow, joined: boolean) => {
+    const part = partsView ? t.splitPart : undefined
+    const partBadge = part && (
+      <SplitPartBadge part={part} open={partOpen(part.topId)} onToggle={() => toggleParts(part.topId)} />
+    )
+    const highlight = !!part && !t.outside && partOpen(part.topId)
+    if (t.outside) return <OutsidePartRow key={t.key} t={t} joined={joined} order={layout.order} partBadge={partBadge} />
+    if (t.kind === 'split') {
+      return (
+        <SplitRow
+          key={t.key}
+          t={t}
+          focus={t.id === newSplitId}
+          joined={joined}
+          order={layout.order}
+          customById={customById}
+          answers={custom.data?.answers[t.id]}
+          onSplit={(count) => addSplit(t.id, t.splitOfId!, count)}
+          onAttach={() => setAttaching(t)}
+          onEditName={() => setEditing(t)}
+          partBadge={partBadge}
+          highlight={highlight}
+        />
+      )
+    }
+    return (
+      <TransactionRow
+        key={t.key}
+        t={t}
+        joined={joined}
+        kids={t.kind || partsView ? 0 : (family.get(t.id)?.rows.length ?? 0)}
+        open={isOpen(t.id)}
+        isAgency={isAgency}
+        amount={shownAmount(t)}
+        order={layout.order}
+        customById={customById}
+        answers={custom.data?.answers[t.id]}
+        splitPending={duplicate.isPending}
+        onToggle={() => toggle(t.id)}
+        onOpenStatement={() => {
+          setOpenError(null)
+          openStatementFile(t.statementId).catch((e: Error) => setOpenError(e.message))
+        }}
+        onAttach={() => setAttaching(t)}
+        onSplit={(count) => addSplit(t.id, t.id, count)}
+        onEdit={() => setEditing(t)}
+        onEditAccrual={() => openAccrual(t)}
+        partBadge={partBadge}
+        highlight={highlight}
+      />
+    )
+  }
+  // The rows in order; in an account's ledger a family opened by its badge is one block.
+  const blocks: Array<{ key: string; topId: number | null; rows: LedgerPageRow[] }> = []
+  for (const t of shown) {
+    const top = partsView && !allParts && t.splitPart && openParts.has(t.splitPart.topId) ? t.splitPart.topId : null
+    const last = blocks[blocks.length - 1]
+    if (top !== null && last?.topId === top) last.rows.push(t)
+    else blocks.push({ key: t.key, topId: top, rows: [t] })
+  }
+  // Joined to the next row: a split under its transaction, or (account view) the same family.
+  const joinedTo = (t: LedgerPageRow, next: LedgerPageRow | undefined) =>
+    !!next &&
+    (partsView ? !!t.splitPart && next.splitPart?.topId === t.splitPart.topId : next.kind === 'split')
   // The footer covers every row the query keeps, loaded or not (the net change is the same
   // folded or not). With foreign statements, the home-currency net too.
   const net = summary.data?.net ?? 0
@@ -331,7 +421,22 @@ export function LedgerTable({
           >
             <Columns3 className="size-4" /> {tr('table.yourColumns')}
           </Button>
-        {family.size > 0 && !isAgency && (
+        {hasParts && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAllParts((a) => !a)
+              setOpenParts(new Set())
+            }}
+            className="h-9 shrink-0 gap-1.5"
+            title={allParts ? tr('table.collapsePartsTitle') : tr('table.expandPartsTitle')}
+          >
+            {allParts ? <ChevronsDownUp className="size-4" /> : <ChevronsUpDown className="size-4" />}
+            {allParts ? tr('table.collapseParts') : tr('table.expandParts')}
+          </Button>
+        )}
+        {family.size > 0 && !isAgency && !partsView && (
           <Button
             variant="outline"
             size="sm"
@@ -405,50 +510,13 @@ export function LedgerTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shown.map((t, i, page) => {
-              // Joined to its split rows: no divider between them.
-              const joined = page[i + 1]?.kind === 'split'
-              if (t.kind === 'split') {
-                return (
-                  <SplitRow
-                    key={t.key}
-                    t={t}
-                    focus={t.id === newSplitId}
-                    joined={joined}
-                    order={layout.order}
-                    customById={customById}
-                    answers={custom.data?.answers[t.id]}
-                    onSplit={(count) => addSplit(t.id, t.splitOfId!, count)}
-                    onAttach={() => setAttaching(t)}
-                    onEditName={() => setEditing(t)}
-                  />
-                )
-              }
-              return (
-                <TransactionRow
-                  key={t.key}
-                  t={t}
-                  joined={joined}
-                  kids={t.kind ? 0 : (family.get(t.id)?.rows.length ?? 0)}
-                  open={isOpen(t.id)}
-                  isAgency={isAgency}
-                  amount={shownAmount(t)}
-                  order={layout.order}
-                  customById={customById}
-                  answers={custom.data?.answers[t.id]}
-                  splitPending={duplicate.isPending}
-                  onToggle={() => toggle(t.id)}
-                  onOpenStatement={() => {
-                    setOpenError(null)
-                    openStatementFile(t.statementId).catch((e: Error) => setOpenError(e.message))
-                  }}
-                  onAttach={() => setAttaching(t)}
-                  onSplit={(count) => addSplit(t.id, t.id, count)}
-                  onEdit={() => setEditing(t)}
-                  onEditAccrual={() => openAccrual(t)}
-                />
-              )
-            })}
+            {blocks.map((b, i) =>
+              b.topId !== null ? (
+                <ExpandedFamilyRows key={`fam-${b.key}`} topId={b.topId} kept={b.rows} render={renderRow} />
+              ) : (
+                renderRow(b.rows[0], joinedTo(b.rows[0], blocks[i + 1]?.rows[0]))
+              ),
+            )}
             {hasMore && (
               <TableRow key={`more-${transactions.length}`} ref={setSentinel} className="hover:bg-transparent">
                 <TableCell colSpan={layout.order.length + 1} className="py-4 text-center text-xs text-muted-foreground">

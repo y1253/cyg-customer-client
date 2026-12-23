@@ -33,6 +33,8 @@ export function SplitRow({
   onSplit,
   onAttach,
   onEditName,
+  partBadge,
+  highlight = false,
 }: {
   t: LedgerTransaction
   /** Just made by Split: its amount field takes the focus. */
@@ -47,12 +49,17 @@ export function SplitRow({
   onAttach: () => void
   /** step12 (2026-11-20): its name opens the same window as a transaction's (`NameRuleDialog`). */
   onEditName: () => void
+  /** step8 (2026-12-22, request #43): "Part 2 of 3" in an account's ledger. */
+  partBadge?: ReactNode
+  /** This account's own part, while its split's other parts show. */
+  highlight?: boolean
 }) {
   const { t: tr } = useTranslation(['ledger', 'common'])
   // step9 (2026-11-17): a split of a split sits further in, under the split it was cut from.
   const indent = { paddingLeft: `${0.5 + (t.depth ?? 0)}rem` }
   const item = (
     <span className="flex min-w-0 items-center gap-1.5">
+      {partBadge}
       {t.splitRule ? (
         <span
           className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-600/20"
@@ -145,7 +152,13 @@ export function SplitRow({
     ),
   }
   return (
-    <TableRow className={cn('group bg-brand/[0.03] hover:bg-brand/[0.06]', joined && 'border-b-0')}>
+    <TableRow
+      className={cn(
+        'group',
+        highlight ? 'bg-violet-50/60 hover:bg-violet-50' : 'bg-brand/[0.03] hover:bg-brand/[0.06]',
+        joined && 'border-b-0',
+      )}
+    >
       {order.map((id) => {
         if (!isCustom(id)) return cells[id] ?? <TableCell key={id} className={cn(MD, 'py-1.5', edgeClass(order, id))} />
         const col = customById.get(customIdOf(id))

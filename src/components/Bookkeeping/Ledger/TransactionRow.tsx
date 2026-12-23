@@ -46,6 +46,10 @@ interface TransactionRowProps {
   onSplit: (count: number) => void
   onEdit: () => void
   onEditAccrual: () => void
+  /** step8 (2026-12-22, request #43): "Part 1 of 3" in an account's ledger. */
+  partBadge?: ReactNode
+  /** This account's own part, while its split's other parts show. */
+  highlight?: boolean
 }
 
 /** A transaction, an opening balance or an exchange-rate row of the ledger (not a split — `SplitRow`). */
@@ -66,6 +70,8 @@ export function TransactionRow({
   onSplit,
   onEdit,
   onEditAccrual,
+  partBadge,
+  highlight = false,
 }: TransactionRowProps) {
   const { t: tr } = useTranslation(['ledger', 'common'])
   const splitChip = kids > 0 && (
@@ -180,6 +186,7 @@ export function TransactionRow({
         )}
         {/* Phone: the description, accounts and statement fold in under the name. */}
         <span className="mt-1 flex flex-col gap-1 font-normal md:hidden">
+          {partBadge}
           {splitChip}
           {description}
           <AccountStack t={t} onEdit={edit} />
@@ -194,6 +201,7 @@ export function TransactionRow({
         title={t.description}
       >
         <span className="flex min-w-0 flex-col items-start gap-1">
+          {partBadge}
           {splitChip}
           {description}
         </span>
@@ -255,6 +263,7 @@ export function TransactionRow({
         (t.kind === 'opening' || t.kind === 'fx') && 'bg-muted/40',
         // step8 (2026-12-17): an estimate / purchase order counts in no total.
         isRecordOnly(t.accrual?.type) && 'opacity-70',
+        highlight && 'bg-violet-50/60 hover:bg-violet-50',
         joined && 'border-b-0',
       )}
     >
